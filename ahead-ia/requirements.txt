@@ -4,3 +4,4 @@ google-genai==2.33.0
 pydantic==2.14.1
 python-dotenv==1.2.4
 PyYAML==6.0.3
+pytest==8.4.2

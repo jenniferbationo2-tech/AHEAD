@@ -1,0 +1,2070 @@
+{
+  "$defs": {
+    "Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__Heure_locale_HH__metadata___PydanticGeneralMetadata_pattern_____d_2_____": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "description": "Heure locale HH:MM",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Annotated[str, FieldInfo(annotation=NoneType, required=True, description='Heure locale HH:MM', metadata=[_PydanticGeneralMetadata(pattern='^\\\\d{2}:\\\\d{2}$')])]]",
+      "type": "object"
+    },
+    "Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_3166-1_alpha-2___metadata___PydanticGeneralMetadata_pattern____A-Z__2________": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Annotated[str, FieldInfo(annotation=NoneType, required=True, description='ISO 3166-1 alpha-2', metadata=[_PydanticGeneralMetadata(pattern='^[A-Z]{2}$')])]]",
+      "type": "object"
+    },
+    "Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_4217___metadata___PydanticGeneralMetadata_pattern____A-Z__3________": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "description": "ISO 4217",
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Annotated[str, FieldInfo(annotation=NoneType, required=True, description='ISO 4217', metadata=[_PydanticGeneralMetadata(pattern='^[A-Z]{3}$')])]]",
+      "type": "object"
+    },
+    "Champ_Literal__day____month____quarter____year____unknown___": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "day",
+                "month",
+                "quarter",
+                "year",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Literal['day', 'month', 'quarter', 'year', 'unknown']]",
+      "type": "object"
+    },
+    "Champ_Literal__in_person____online____hybrid___": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "in_person",
+                "online",
+                "hybrid"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Literal['in_person', 'online', 'hybrid']]",
+      "type": "object"
+    },
+    "Champ_Literal__open____registration____paid____invitation_only____members_only___": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "open",
+                "registration",
+                "paid",
+                "invitation_only",
+                "members_only"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Literal['open', 'registration', 'paid', 'invitation_only', 'members_only']]",
+      "type": "object"
+    },
+    "Champ_Literal__scheduled____confirmed____postponed____cancelled____completed___": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "scheduled",
+                "confirmed",
+                "postponed",
+                "cancelled",
+                "completed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[Literal['scheduled', 'confirmed', 'postponed', 'cancelled', 'completed']]",
+      "type": "object"
+    },
+    "Champ_bool_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[bool]",
+      "type": "object"
+    },
+    "Champ_date_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[date]",
+      "type": "object"
+    },
+    "Champ_float_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[float]",
+      "type": "object"
+    },
+    "Champ_int_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[int]",
+      "type": "object"
+    },
+    "Champ_list_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_639-1___metadata___PydanticGeneralMetadata_pattern____a-z__2_________": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "description": "ISO 639-1",
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[list[Annotated[str, FieldInfo(annotation=NoneType, required=True, description='ISO 639-1', metadata=[_PydanticGeneralMetadata(pattern='^[a-z]{2}$')])]]]",
+      "type": "object"
+    },
+    "Champ_list_Literal__investors____executives____researchers____developers____policy_makers____startups____general_public____": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "investors",
+                  "executives",
+                  "researchers",
+                  "developers",
+                  "policy_makers",
+                  "startups",
+                  "general_public"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[list[Literal['investors', 'executives', 'researchers', 'developers', 'policy_makers', 'startups', 'general_public']]]",
+      "type": "object"
+    },
+    "Champ_list_Organizer__": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Organizer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[list[Organizer]]",
+      "type": "object"
+    },
+    "Champ_list_Speaker__": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Speaker"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[list[Speaker]]",
+      "type": "object"
+    },
+    "Champ_list_str__": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[list[str]]",
+      "type": "object"
+    },
+    "Champ_str_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extrait exact de la source qui prouve la valeur",
+          "title": "Evidence"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured_data",
+                "rule",
+                "llm",
+                "human"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        }
+      },
+      "title": "Champ[str]",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "warn"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "rule",
+        "status"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Classification": {
+      "additionalProperties": false,
+      "properties": {
+        "event_type": {
+          "$ref": "#/$defs/ValeurClassee"
+        },
+        "themes": {
+          "items": {
+            "$ref": "#/$defs/ThemeClasse"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Themes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "event_type",
+        "themes"
+      ],
+      "title": "Classification",
+      "type": "object"
+    },
+    "Dedup": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "new",
+          "enum": [
+            "new",
+            "duplicate",
+            "possible_duplicate"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "matches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DedupMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "series_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Series Id"
+        }
+      },
+      "title": "Dedup",
+      "type": "object"
+    },
+    "DedupMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "similarity": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Similarity",
+          "type": "number"
+        },
+        "method": {
+          "enum": [
+            "rule",
+            "embedding",
+            "human"
+          ],
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "similarity",
+        "method"
+      ],
+      "title": "DedupMatch",
+      "type": "object"
+    },
+    "Fields": {
+      "additionalProperties": false,
+      "description": "Champs extraits (noms et niveaux : Annexe A §3).\nO = obligatoire pour publier, R = recommandé, F = facultatif.",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "title_original": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "acronym": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "edition_year": {
+          "$ref": "#/$defs/Champ_int_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "edition_number": {
+          "$ref": "#/$defs/Champ_int_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "event_format": {
+          "$ref": "#/$defs/Champ_Literal__in_person____online____hybrid___",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "event_status": {
+          "$ref": "#/$defs/Champ_Literal__scheduled____confirmed____postponed____cancelled____completed___",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "official_url": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "languages": {
+          "$ref": "#/$defs/Champ_list_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_639-1___metadata___PydanticGeneralMetadata_pattern____a-z__2_________",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "start_date": {
+          "$ref": "#/$defs/Champ_date_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "end_date": {
+          "$ref": "#/$defs/Champ_date_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "date_precision": {
+          "$ref": "#/$defs/Champ_Literal__day____month____quarter____year____unknown___",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "date_text_raw": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "start_time": {
+          "$ref": "#/$defs/Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__Heure_locale_HH__metadata___PydanticGeneralMetadata_pattern_____d_2_____",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "end_time": {
+          "$ref": "#/$defs/Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__Heure_locale_HH__metadata___PydanticGeneralMetadata_pattern_____d_2_____",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "timezone": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "registration_deadline": {
+          "$ref": "#/$defs/Champ_date_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "early_bird_deadline": {
+          "$ref": "#/$defs/Champ_date_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "cfp_deadline": {
+          "$ref": "#/$defs/Champ_date_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "venue_name": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "address": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "city": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "region": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "country_code": {
+          "$ref": "#/$defs/Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_3166-1_alpha-2___metadata___PydanticGeneralMetadata_pattern____A-Z__2________",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "online_url": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "organizers": {
+          "$ref": "#/$defs/Champ_list_Organizer__",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "keywords": {
+          "$ref": "#/$defs/Champ_list_str__",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "audience": {
+          "$ref": "#/$defs/Champ_list_Literal__investors____executives____researchers____developers____policy_makers____startups____general_public____",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "speakers": {
+          "$ref": "#/$defs/Champ_list_Speaker__",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "expected_attendance": {
+          "$ref": "#/$defs/Champ_int_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "access_type": {
+          "$ref": "#/$defs/Champ_Literal__open____registration____paid____invitation_only____members_only___",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "is_free": {
+          "$ref": "#/$defs/Champ_bool_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "price_min": {
+          "$ref": "#/$defs/Champ_float_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "price_max": {
+          "$ref": "#/$defs/Champ_float_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "currency": {
+          "$ref": "#/$defs/Champ_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__ISO_4217___metadata___PydanticGeneralMetadata_pattern____A-Z__3________",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        },
+        "registration_url": {
+          "$ref": "#/$defs/Champ_str_",
+          "default": {
+            "value": null,
+            "evidence": null,
+            "confidence": 0.0,
+            "method": null
+          }
+        }
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "Generated": {
+      "additionalProperties": false,
+      "description": "Textes reformulés uniquement à partir des sources.",
+      "properties": {
+        "short_description": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Short Description"
+        },
+        "why_important": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why Important"
+        },
+        "evidence_raw_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Raw Ids",
+          "type": "array"
+        }
+      },
+      "title": "Generated",
+      "type": "object"
+    },
+    "Organizer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "org_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "company",
+                "institution",
+                "government",
+                "university",
+                "ngo",
+                "association",
+                "media",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Org Type"
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country Code"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Organizer",
+      "type": "object"
+    },
+    "Speaker": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Organization"
+        },
+        "source_url": {
+          "description": "Page qui annonce l'intervenant (RGPD : obligatoire)",
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "source_url"
+      ],
+      "title": "Speaker",
+      "type": "object"
+    },
+    "ThemeClasse": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "ai_ml",
+            "data",
+            "cloud_infra",
+            "cybersecurity",
+            "semiconductors",
+            "telecom",
+            "robotics",
+            "quantum",
+            "industry_40",
+            "edtech",
+            "space",
+            "energy_climate",
+            "health_biotech",
+            "fintech_blockchain",
+            "mobility",
+            "defense_geopolitics",
+            "digital_policy",
+            "venture_capital",
+            "startups",
+            "agritech"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "confidence"
+      ],
+      "title": "ThemeClasse",
+      "type": "object"
+    },
+    "Triage": {
+      "additionalProperties": false,
+      "properties": {
+        "is_event": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Is Event",
+          "type": "string"
+        },
+        "in_scope": {
+          "title": "In Scope",
+          "type": "boolean"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "is_event",
+        "in_scope",
+        "reason"
+      ],
+      "title": "Triage",
+      "type": "object"
+    },
+    "ValeurClassee": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "enum": [
+            "conference",
+            "trade_show",
+            "summit",
+            "forum",
+            "scientific",
+            "other"
+          ],
+          "title": "Value",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "ValeurClassee",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Fiche candidate (Annexe B §4).",
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "candidate_id": {
+      "format": "uuid",
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "raw_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Raw Ids",
+      "type": "array"
+    },
+    "pipeline_version": {
+      "title": "Pipeline Version",
+      "type": "string"
+    },
+    "processed_at": {
+      "format": "date-time",
+      "title": "Processed At",
+      "type": "string"
+    },
+    "triage": {
+      "$ref": "#/$defs/Triage"
+    },
+    "fields": {
+      "$ref": "#/$defs/Fields",
+      "default": {
+        "title": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "title_original": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "acronym": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "edition_year": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "edition_number": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "event_format": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "event_status": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "official_url": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "languages": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "start_date": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "end_date": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "date_precision": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "date_text_raw": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "start_time": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "end_time": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "timezone": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "registration_deadline": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "early_bird_deadline": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "cfp_deadline": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "venue_name": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "address": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "city": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "region": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "country_code": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "online_url": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "organizers": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "keywords": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "audience": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "speakers": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "expected_attendance": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "access_type": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "is_free": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "price_min": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "price_max": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "currency": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        },
+        "registration_url": {
+          "confidence": 0.0,
+          "evidence": null,
+          "method": null,
+          "value": null
+        }
+      }
+    },
+    "checks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Classification"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "dedup": {
+      "$ref": "#/$defs/Dedup",
+      "default": {
+        "status": "new",
+        "matches": [],
+        "series_id": null
+      }
+    },
+    "flags": {
+      "default": [],
+      "items": {
+        "enum": [
+          "low_confidence",
+          "missing_required",
+          "conflict",
+          "possible_duplicate",
+          "out_of_scope_uncertain",
+          "date_in_past",
+          "url_unreachable"
+        ],
+        "type": "string"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "generated": {
+      "$ref": "#/$defs/Generated",
+      "default": {
+        "short_description": null,
+        "why_important": null,
+        "evidence_raw_ids": []
+      }
+    },
+    "routing": {
+      "enum": [
+        "auto_publish",
+        "needs_review",
+        "rejected"
+      ],
+      "title": "Routing",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "raw_ids",
+    "pipeline_version",
+    "processed_at",
+    "triage",
+    "routing"
+  ],
+  "title": "EventCandidate",
+  "type": "object"
+}

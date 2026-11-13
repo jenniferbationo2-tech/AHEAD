@@ -1,5 +1,10 @@
 # Catalogue de référence
 
+> **Note du 10/11/2026 :** ce format de travail (YAML, champs en français) sera converti au format
+> du contrat C2 du cahier des charges. Le jeu de référence officiel (≥ 100 annonces,
+> `evaluation/golden_set.jsonl`) est construit avec Jaurès. L'assistant est désormais porté par
+> le service RAG de Jaurès.
+
 30 vraies annonces d'événements tech, chacune avec la fiche corrigée à la main.
 Ce catalogue sert trois fois :
 

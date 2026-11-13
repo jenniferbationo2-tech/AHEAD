@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": {
+    "conference": "Conférence",
+    "trade_show": "Salon",
+    "summit": "Sommet",
+    "forum": "Forum",
+    "scientific": "Événement scientifique (congrès, colloque)",
+    "other": "Autre"
+  },
+  "event_format": {
+    "in_person": "Présentiel",
+    "online": "En ligne",
+    "hybrid": "Hybride"
+  },
+  "themes": {
+    "ai_ml": "Intelligence artificielle",
+    "data": "Données & analytique",
+    "cloud_infra": "Cloud & infrastructures",
+    "cybersecurity": "Cybersécurité",
+    "semiconductors": "Semi-conducteurs & matériel",
+    "telecom": "Télécoms & réseaux",
+    "robotics": "Robotique & automatisation",
+    "quantum": "Quantique",
+    "industry_40": "Industrie 4.0",
+    "edtech": "Éducation & edtech",
+    "space": "Spatial",
+    "energy_climate": "Énergie & climat tech",
+    "health_biotech": "Santé & biotech",
+    "fintech_blockchain": "Fintech & blockchain",
+    "mobility": "Mobilité & véhicules autonomes",
+    "defense_geopolitics": "Défense & géopolitique tech",
+    "digital_policy": "Régulation & gouvernance numérique",
+    "venture_capital": "Investissement & capital-risque",
+    "startups": "Startups & entrepreneuriat",
+    "agritech": "Agritech"
+  },
+  "event_status": [
+    "scheduled",
+    "confirmed",
+    "postponed",
+    "cancelled",
+    "completed"
+  ],
+  "verification_status": [
+    "verified",
+    "unverified",
+    "needs_review",
+    "rejected"
+  ],
+  "publication_status": [
+    "draft",
+    "published",
+    "archived"
+  ],
+  "date_precision": [
+    "day",
+    "month",
+    "quarter",
+    "year",
+    "unknown"
+  ],
+  "access_type": [
+    "open",
+    "registration",
+    "paid",
+    "invitation_only",
+    "members_only"
+  ],
+  "audience": [
+    "investors",
+    "executives",
+    "researchers",
+    "developers",
+    "policy_makers",
+    "startups",
+    "general_public"
+  ],
+  "org_type": [
+    "company",
+    "institution",
+    "government",
+    "university",
+    "ngo",
+    "association",
+    "media",
+    "other"
+  ],
+  "source_kind": [
+    "official_site",
+    "organizer_press_release",
+    "institution",
+    "ticketing",
+    "aggregator",
+    "media",
+    "community_agenda",
+    "reference"
+  ],
+  "continent": [
+    "africa",
+    "asia",
+    "europe",
+    "north_america",
+    "south_america",
+    "oceania",
+    "middle_east",
+    "online"
+  ],
+  "access_method": [
+    "api",
+    "json_file",
+    "rss",
+    "ics",
+    "jsonld",
+    "html",
+    "html_js",
+    "pdf",
+    "manual"
+  ]
+}
