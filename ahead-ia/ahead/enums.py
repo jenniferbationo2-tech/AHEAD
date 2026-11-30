@@ -72,6 +72,14 @@ AccessType = Literal[tuple(ACCESS_TYPE)]
 Audience = Literal[tuple(AUDIENCE)]
 OrgType = Literal[tuple(ORG_TYPE)]
 AccessMethod = Literal[tuple(ACCESS_METHOD)]
+Continent = Literal[tuple(CONTINENT)]
+VerificationStatus = Literal[tuple(VERIFICATION_STATUS)]
+
+CONTINENT_LIBELLES = {
+    "africa": "Afrique", "asia": "Asie", "europe": "Europe",
+    "north_america": "Amérique du Nord", "south_america": "Amérique du Sud",
+    "oceania": "Océanie", "middle_east": "Moyen-Orient", "online": "En ligne",
+}
 
 
 def en_json() -> dict:

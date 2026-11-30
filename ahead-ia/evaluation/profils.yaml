@@ -1,0 +1,19 @@
+# Profils types pour évaluer le moteur de pertinence.
+# Chaque profil = les réponses aux 3 questions facultatives (thèmes, lieu, types) + format.
+# Codes autorisés : voir ahead/enums.py (ou contracts/enums.json).
+
+investisseuse_ia_europe:
+  description: "Investisseuse en capital-risque qui suit l'IA et les données, basée en Europe"
+  themes: [ai_ml, data, venture_capital]
+  continents: [europe]
+  event_types: [summit, conference, forum]
+
+ingenieur_securite_afrique:
+  description: "Ingénieur cybersécurité et cloud en Afrique de l'Ouest, peu de budget de voyage"
+  themes: [cybersecurity, cloud_infra]
+  continents: [africa, middle_east]
+
+etudiante_chercheuse_donnees:
+  description: "Étudiante chercheuse en données et IA, ne peut suivre qu'en ligne ou en hybride"
+  themes: [data, ai_ml]
+  event_formats: [online, hybrid]

@@ -17,8 +17,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
-from ahead.enums import (AccessMethod, AccessType, Audience, DatePrecision, EventFormat,
-                         EventStatus, EventType, OrgType, Theme)
+from ahead.enums import (AccessMethod, AccessType, Audience, Continent, DatePrecision, EventFormat,
+                         EventStatus, EventType, OrgType, Theme, VerificationStatus)
 
 SCHEMA_VERSION = "1.0.0"
 
@@ -242,3 +242,38 @@ class EventCandidate(Strict):
 CHAMPS_OBLIGATOIRES = ["title", "event_format", "start_date", "date_precision",
                        "official_url", "city", "country_code"]
 CHAMPS_LIEU = ["city", "country_code"]  # non obligatoires si event_format = online
+
+
+# ════════════════════════════════════════════════════════════════════
+# C3 (sous-ensemble) — l'événement publié, tel que le lit la recommandation
+# Le contrat complet appartient à Luc (Annexe B §5). On ne garde ici que les
+# champs dont le moteur de pertinence a besoin.
+# ════════════════════════════════════════════════════════════════════
+
+class Source(Strict):
+    source_id: str
+    url: str
+    observed_at: datetime
+    kind: str
+
+
+class Evenement(Strict):
+    schema_version: str = SCHEMA_VERSION
+    event_id: UUID
+    title: str
+    event_type: EventType
+    event_format: EventFormat
+    start_date: date
+    end_date: date | None = None
+    date_precision: DatePrecision = "day"
+    city: str | None = None
+    country_code: CodePays | None = None
+    continent: Continent | None = None
+    themes: list[Theme] = Field(min_length=1, max_length=3)
+    languages: list[CodeLangue] = []
+    official_url: str
+    cfp_deadline: date | None = None
+    registration_deadline: date | None = None
+    event_status: EventStatus = "scheduled"
+    verification_status: VerificationStatus = "unverified"
+    sources: list[Source] = Field(min_length=1)

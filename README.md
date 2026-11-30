@@ -53,7 +53,9 @@ Les contrats C1 à C7 sont décrits dans les annexes A et B du cahier des charge
 | Contrats C1 et C2 en Pydantic (`ahead/contrats.py`), listes fermées (`ahead/enums.py`), schémas JSON générés (`contracts/`), tests | Fait (v1.0.0, à valider avec Luc) |
 | 20 fiches candidates d'exemple (`samples/candidates/`) | À faire |
 | Vérifications complètes, routage, doublons par règles | À faire (avant la démo du 22/11) |
-| Doublons par embeddings, recommandation (C6) | Décembre |
+| Moteur de pertinence v0 (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, relâchement | Fait (28/11), 3 profils types, 55 événements réels Confs.tech |
+| Mesure : précision@5 jugée par l'équipe, violations de contraintes, temps de calcul | En cours (jugements à remplir) |
+| Similarité sémantique (via `/v1/embed` de Jaurès), recommandation d'action, service appelé par l'API de Luc | Du 30/11 au 5/12 |
 
 **Attention :** `ahead/schema.py` utilise encore des noms de champs en français et une ancienne
 liste de thèmes. Il sera remplacé par le format C2 (noms en anglais `snake_case`, thèmes de
@@ -72,15 +74,22 @@ ahead-ia/
 │   ├── event_candidate.schema.json    C2 : fiche candidate (IA -> Luc)
 │   └── enums.json                     listes fermées (types, thèmes, statuts...)
 ├── ahead/
-│   ├── contrats.py           source des contrats C1 et C2 (Pydantic)
+│   ├── contrats.py           source des contrats C1, C2 et du sous-ensemble C3 lu par la recommandation
+│   ├── recommandation.py     moteur de pertinence (contrat C6)
 │   ├── enums.py              source des listes fermées
 │   └── schema.py             ancien format de fiche (provisoire, voir plus haut)
 ├── tests/                    tests automatiques (pytest)
+├── evaluation/
+│   ├── profils.yaml          profils types utilisés pour mesurer la recommandation
+│   └── jugements.csv         top 5 par profil, à noter 1/0 par l'équipe (généré)
+├── donnees/evenements/       événements au format C3 simplifié (Confs.tech, licence MIT)
 ├── donnees/reference/        catalogue de référence : un dossier ref_XXX/ par annonce
 │   ├── README.md             règles de remplissage
 │   └── _modele/              annonce.txt + fiche.yaml à copier
 ├── outils/
 │   ├── exporter_contrats.py  régénère contracts/ à partir de ahead/
+│   ├── importer_confs_tech.py  convertit les conférences Confs.tech en événements
+│   ├── evaluer_recommandation.py  mesure le moteur sur les profils types
 │   └── verifier_reference.py vérifie le catalogue et affiche sa variété
 └── lecons/
     └── demo_extraction.py            prototype : extraction avec preuve + vérification (Gemini)
@@ -120,6 +129,12 @@ Toutes les commandes se lancent **depuis le dossier `ahead-ia`** :
 
 # Régénérer les schémas JSON après une modification de ahead/contrats.py ou ahead/enums.py
 .venv\Scripts\python.exe -m outils.exporter_contrats
+
+# Réimporter les conférences Confs.tech (après un git clone du dépôt conference-data)
+.venv\Scripts\python.exe -m outils.importer_confs_tech <dossier_du_clone>
+
+# Mesurer le moteur de pertinence (top 5 par profil, violations, temps)
+.venv\Scripts\python.exe -m outils.evaluer_recommandation
 
 # Vérifier le catalogue de référence
 .venv\Scripts\python.exe -m outils.verifier_reference
