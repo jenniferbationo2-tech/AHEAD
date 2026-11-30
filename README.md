@@ -44,22 +44,87 @@ Les contrats C1 à C7 sont décrits dans les annexes A et B du cahier des charge
 
 ---
 
-## État d'avancement (10 novembre 2026)
+## État d'avancement (30 novembre 2026)
+
+**Priorité actuelle (23 novembre → 5 décembre) : le moteur de pertinence.** Objectif au
+5 décembre : un moteur qui dit pourquoi un événement compte pour l'utilisateur et quoi faire,
+mesuré sur un jeu d'évaluation et appelable par l'API de Luc.
 
 | Élément | État |
 |---|---|
-| Prototype d'extraction avec preuve + vérification (`lecons/demo_extraction.py`) | Fait (prototype, ancien format) |
-| Format de fiche et catalogue de référence (`ahead/schema.py`, `donnees/reference/`) | Fait, **à mettre au format des contrats** |
-| Contrats C1 et C2 en Pydantic (`ahead/contrats.py`), listes fermées (`ahead/enums.py`), schémas JSON générés (`contracts/`), tests | Fait (v1.0.0, à valider avec Luc) |
-| 20 fiches candidates d'exemple (`samples/candidates/`) | À faire |
-| Vérifications complètes, routage, doublons par règles | À faire (avant la démo du 22/11) |
-| Moteur de pertinence v0 (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, relâchement | Fait (28/11), 3 profils types, 55 événements réels Confs.tech |
-| Mesure : précision@5 jugée par l'équipe, violations de contraintes, temps de calcul | En cours (jugements à remplir) |
-| Similarité sémantique (via `/v1/embed` de Jaurès), recommandation d'action, service appelé par l'API de Luc | Du 30/11 au 5/12 |
+| Contrats C1, C2 et sous-ensemble C3 en Pydantic (`ahead/contrats.py`), listes fermées (`ahead/enums.py`), schémas JSON générés (`contracts/`) | Fait (v1.0.0), à valider avec Luc ; thèmes à valider par le fondateur |
+| Import de 55 conférences réelles (Confs.tech) au format C3 | Fait (28/11) |
+| **Moteur de pertinence v0** (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, élargissement annoncé | **Fait (28/11)** |
+| Mesure sur 3 profils types | Fait (28/11) : 0 violation de contrainte, < 1 ms par profil, précision@5 = 0,60 (voir ci-dessous) |
+| Tests automatiques | 17 tests, tous verts |
+| Service appelé par l'API de Luc | **À faire** (30/11) : format d'appel à fixer avec Luc |
+| Recommandation d'action (s'inscrire, proposer une intervention, préparer) | À faire (1/12) |
+| Garde-fous, réduction latence et coût, fiche technique | À faire (2 au 4/12) |
+| Similarité sémantique (via `/v1/embed` de Jaurès), critère « public visé » | À faire, dès que le service de Jaurès est disponible |
+| Chaîne de qualification C1 → C2 (tri, extraction, vérification, doublons) | **En pause** pendant le chantier recommandation. Base existante : `lecons/demo_extraction.py` (prototype, ancien format) |
+| Catalogue de référence (`ahead/schema.py`, `donnees/reference/`) | Ancien format, **ne pas construire dessus** : sera remplacé par le jeu de référence au format C2 (avec Jaurès) |
 
-**Attention :** `ahead/schema.py` utilise encore des noms de champs en français et une ancienne
-liste de thèmes. Il sera remplacé par le format C2 (noms en anglais `snake_case`, thèmes de
-l'Annexe B §10.3). Ne pas construire dessus pour l'instant.
+### Premiers résultats du moteur (28/11, une seule relectrice)
+
+| Profil | Précision@5 |
+|---|---|
+| Investisseuse IA, Europe | 0,80 |
+| Ingénieur sécurité, Afrique (lieu élargi : aucun événement africain dans les données) | 0,80 |
+| Étudiante chercheuse, données, en ligne | 0,20 |
+| **Moyenne** (seuil MVP : 0,6) | **0,60** |
+
+**Limites connues :**
+- une seule source (Confs.tech), orientée développeurs, presque rien en Afrique, aucun événement
+  d'investissement, aucun événement vérifié sur son site officiel ;
+- 55 % des conférences n'entrent dans aucun des 20 thèmes : **décision attendue du fondateur**
+  sur un thème « Développement logiciel » ;
+- thèmes attribués par des règles (sujet Confs.tech + mots du titre), parfois imprécis : c'est la
+  cause du 0,20 de l'étudiante ;
+- mesure encore petite : 3 profils, une seule personne pour juger.
+
+---
+
+## Le moteur de pertinence en bref
+
+Fichier : `ahead-ia/ahead/recommandation.py`. Il applique les règles du contrat C6 (Annexe B §8.2).
+
+- **Entrée** : un `Profil` (thèmes, continents, types, formats, tous facultatifs) et la liste des
+  événements publiés (`Evenement`).
+- **Étape 1, contraintes** : on retire les événements passés, annulés, hors zone (sauf en ligne),
+  ou d'un type, d'un format ou de thèmes non demandés.
+- **Étape 2, classement** : des points pour chaque thème commun (+3), une date proche
+  (+2 sous 60 jours, +1 sous 180 jours), un appel à intervenants bientôt clos (+1), une fiche
+  vérifiée (+1). Les poids sont en haut du fichier.
+- **Étape 3, raisons** : une phrase par fait vrai (`theme_match`, `location_match`, `date_soon`...).
+  **Le score n'est jamais renvoyé**, et il n'y a jamais de pourcentage.
+- **Élargissement** : s'il y a moins de 5 résultats, on relâche le lieu, puis le format, le type,
+  les thèmes, et on l'indique dans `relaxed_constraints`.
+
+```python
+from datetime import date
+from ahead.recommandation import Profil, recommander
+resultat = recommander(Profil(themes=["ai_ml"], continents=["europe"]), evenements, date.today())
+```
+
+---
+
+## Par où reprendre
+
+1. **Installer** l'environnement (section « Installer et lancer ») et lancer les tests.
+2. **Voir le moteur tourner** : `.venv\Scripts\python.exe -m outils.evaluer_recommandation`.
+3. **Juger des recommandations** : ouvrir `evaluation/jugements.csv`, mettre 1 (pertinent) ou 0
+   dans la colonne « pertinent », enregistrer **en CSV**, relancer le script pour obtenir la
+   précision@5. Pour repartir de zéro, supprimer le fichier : le script le régénère.
+4. **Ajouter un profil type** : une entrée de plus dans `evaluation/profils.yaml` (codes autorisés
+   dans `contracts/enums.json`).
+5. **Prochaine tâche** : exposer `recommander()` comme service appelé par l'API de Luc.
+
+Règles à respecter en modifiant le code :
+- une liste fermée ou un contrat se modifie dans `ahead/enums.py` ou `ahead/contrats.py`, jamais
+  dans `contracts/` ; puis on relance `outils.exporter_contrats` ;
+- une modification des listes fermées doit être validée par le fondateur ;
+- chaque raison affichée doit correspondre à un fait vérifiable, jamais à un texte inventé ;
+- on relance les tests avant chaque envoi sur Git.
 
 ---
 
@@ -81,7 +146,7 @@ ahead-ia/
 ├── tests/                    tests automatiques (pytest)
 ├── evaluation/
 │   ├── profils.yaml          profils types utilisés pour mesurer la recommandation
-│   └── jugements.csv         top 5 par profil, à noter 1/0 par l'équipe (généré)
+│   └── jugements.csv         top 5 par profil, noté 1/0 par l'équipe (généré, puis rempli à la main)
 ├── donnees/evenements/       événements au format C3 simplifié (Confs.tech, licence MIT)
 ├── donnees/reference/        catalogue de référence : un dossier ref_XXX/ par annonce
 │   ├── README.md             règles de remplissage
@@ -154,4 +219,11 @@ le recréer avec les commandes ci-dessus.
   le code valide tout ce qui sort.
 - **Preuve par champ** : chaque valeur extraite est accompagnée de l'extrait du texte qui la justifie ;
   le code vérifie que cet extrait existe bien dans l'annonce.
+- **Recommandation par règles explicables** : pas d'apprentissage automatique tant qu'il n'y a pas
+  d'utilisateurs (aucune donnée de comportement à apprendre). Chaque recommandation s'explique
+  par des faits. La similarité sémantique viendra s'ajouter au classement.
+- **Pas de framework d'IA** (LangChain…) : la chaîne est courte et chaque étape doit rester visible.
+  Bibliothèques utilisées : Pydantic (contrats), google-genai (Gemini), pytest (tests).
+- **Données de test** : Confs.tech (licence MIT, voir `donnees/evenements/`), en attendant les
+  collectes du pôle Données.
 
