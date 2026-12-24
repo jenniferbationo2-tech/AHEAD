@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "raw_id": "5a1d2f0e-8c41-4e8e-b8a2-3c6f2b1d9e77",
+  "source_id": "src_example_summit_official",
+  "source_url": "https://example-summit.org/press/2027-dates",
+  "canonical_url": "https://example-summit.org/press/2027-dates",
+  "access_method": "html",
+  "collected_at": "2026-11-08T06:02:11Z",
+  "http_status": 200,
+  "language": "en",
+  "raw_title": "PAIS 2027 dates announced",
+  "raw_text": "The Paris AI Investors Summit returns on 16-17 March 2027 at the Palais des Congrès, Paris. Two days connecting European VCs with seed-stage AI startups. Early-bird tickets from €290 until 1 March 2027. Speakers to be announced in January.",
+  "structured_data": {
+    "@type": "Event",
+    "name": "Paris AI Investors Summit 2027",
+    "startDate": "2027-03-16",
+    "endDate": "2027-03-17",
+    "location": {
+      "@type": "Place",
+      "name": "Palais des Congrès",
+      "address": {
+        "addressLocality": "Paris",
+        "addressCountry": "FR"
+      }
+    },
+    "organizer": {
+      "@type": "Organization",
+      "name": "Example Ventures",
+      "url": "https://example-ventures.com"
+    }
+  },
+  "raw_html_ref": null,
+  "attachments": [],
+  "content_hash": "sha256:exemple-fictif",
+  "previous_raw_id": null,
+  "collector_version": "official_sites@0.3.1",
+  "robots_allowed": true
+}

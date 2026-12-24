@@ -1,0 +1,13 @@
+{
+  "answer": "Je ne trouve pas cela dans AHEAD. Je réponds seulement aux questions sur les événements du catalogue.",
+  "citations": [],
+  "unverified_cited": [],
+  "found": false,
+  "mode": "refusal",
+  "warnings": [],
+  "model": {
+    "llm": null,
+    "embedding": "intfloat/multilingual-e5-small"
+  },
+  "latency_ms": 1
+}

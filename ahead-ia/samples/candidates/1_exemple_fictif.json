@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "33fbc8d0-81c7-50b3-bc51-b58b3037995c",
+  "raw_ids": [
+    "5a1d2f0e-8c41-4e8e-b8a2-3c6f2b1d9e77"
+  ],
+  "pipeline_version": "ai-pipeline@1.0.0",
+  "processed_at": "2026-12-24T00:36:19Z",
+  "triage": {
+    "is_event": "yes",
+    "in_scope": true,
+    "reason": "Données structurées d'événement : nom et date de début présents."
+  },
+  "fields": {
+    "title": {
+      "value": "Paris AI Investors Summit",
+      "evidence": "\"name\": \"Paris AI Investors Summit 2027\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "title_original": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "acronym": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "edition_year": {
+      "value": 2027,
+      "evidence": "\"startDate\": \"2027-03-16\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "edition_number": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "event_format": {
+      "value": "in_person",
+      "evidence": "\"addressLocality\": \"Paris\"",
+      "confidence": 0.85,
+      "method": "rule"
+    },
+    "event_status": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "official_url": {
+      "value": "https://example-summit.org/press/2027-dates",
+      "evidence": "https://example-summit.org/press/2027-dates",
+      "confidence": 0.85,
+      "method": "rule"
+    },
+    "languages": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "start_date": {
+      "value": "2027-03-16",
+      "evidence": "\"startDate\": \"2027-03-16\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "end_date": {
+      "value": "2027-03-17",
+      "evidence": "\"endDate\": \"2027-03-17\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "date_precision": {
+      "value": "day",
+      "evidence": "\"startDate\": \"2027-03-16\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "date_text_raw": {
+      "value": "16-17 March 2027",
+      "evidence": "16-17 March 2027",
+      "confidence": 0.9,
+      "method": "rule"
+    },
+    "start_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "end_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "timezone": {
+      "value": "Europe/Paris",
+      "evidence": "Paris",
+      "confidence": 0.85,
+      "method": "rule"
+    },
+    "registration_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "early_bird_deadline": {
+      "value": "2027-03-01",
+      "evidence": "1 March 2027",
+      "confidence": 0.8,
+      "method": "rule"
+    },
+    "cfp_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "venue_name": {
+      "value": "Palais des Congrès",
+      "evidence": "\"name\": \"Palais des Congrès\"",
+      "confidence": 0.95,
+      "method": "structured_data"
+    },
+    "address": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "city": {
+      "value": "Paris",
+      "evidence": "\"addressLocality\": \"Paris\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "region": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "country_code": {
+      "value": "FR",
+      "evidence": "\"addressCountry\": \"FR\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "online_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "organizers": {
+      "value": [
+        {
+          "name": "Example Ventures",
+          "org_type": null,
+          "country_code": null,
+          "url": "https://example-ventures.com"
+        }
+      ],
+      "evidence": "\"organizer\": {\"@type\": \"Organization\", \"name\": \"Example Ventures\", \"url\": \"https://example-ventures.com\"}",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "keywords": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "audience": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "speakers": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "expected_attendance": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "access_type": {
+      "value": "paid",
+      "evidence": "€290",
+      "confidence": 0.8,
+      "method": "rule"
+    },
+    "is_free": {
+      "value": false,
+      "evidence": "€290",
+      "confidence": 0.85,
+      "method": "rule"
+    },
+    "price_min": {
+      "value": 290.0,
+      "evidence": "€290",
+      "confidence": 0.75,
+      "method": "rule"
+    },
+    "price_max": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "currency": {
+      "value": "EUR",
+      "evidence": "€290",
+      "confidence": 0.85,
+      "method": "rule"
+    },
+    "registration_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    }
+  },
+  "checks": [
+    {
+      "rule": "evidence_in_source",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "required_fields",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "end_after_start",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "start_in_future",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "country_iso_valid",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "currency_if_price",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "official_url_reachable",
+      "status": "warn",
+      "detail": "non testé"
+    }
+  ],
+  "classification": {
+    "event_type": {
+      "value": "summit",
+      "confidence": 0.92
+    },
+    "themes": [
+      {
+        "code": "ai_ml",
+        "confidence": 0.92
+      },
+      {
+        "code": "venture_capital",
+        "confidence": 0.92
+      }
+    ]
+  },
+  "dedup": {
+    "status": "new",
+    "matches": [],
+    "series_id": null
+  },
+  "flags": [],
+  "generated": {
+    "short_description": "Sommet à Paris, du 16 mars 2027 au 17 mars 2027.",
+    "why_important": null,
+    "evidence_raw_ids": [
+      "5a1d2f0e-8c41-4e8e-b8a2-3c6f2b1d9e77"
+    ]
+  },
+  "routing": "needs_review"
+}

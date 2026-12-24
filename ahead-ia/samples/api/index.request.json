@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "schema_version": "1.0.0",
+      "event_id": "af36e791-53eb-5ed7-a932-ec55316b8d43",
+      "title": "Paris AI Investors Summit",
+      "acronym": null,
+      "edition_year": 2027,
+      "series_id": null,
+      "event_type": "summit",
+      "event_format": "in_person",
+      "short_description": "Sommet à Paris, du 16 mars 2027 au 17 mars 2027.",
+      "why_important": null,
+      "start_date": "2027-03-16",
+      "end_date": "2027-03-17",
+      "date_precision": "day",
+      "timezone": "Europe/Paris",
+      "venue_name": "Palais des Congrès",
+      "city": "Paris",
+      "country_code": "FR",
+      "continent": "europe",
+      "organizers": [
+        {
+          "name": "Example Ventures",
+          "org_type": null,
+          "country_code": null,
+          "url": "https://example-ventures.com"
+        }
+      ],
+      "themes": [
+        "ai_ml",
+        "venture_capital"
+      ],
+      "keywords": [],
+      "audience": [],
+      "speakers": [],
+      "languages": [],
+      "access_type": "paid",
+      "is_free": false,
+      "price_min": 290.0,
+      "price_max": null,
+      "currency": "EUR",
+      "official_url": "https://example-summit.org/press/2027-dates",
+      "registration_url": null,
+      "cfp_deadline": null,
+      "registration_deadline": null,
+      "early_bird_deadline": "2027-03-01",
+      "event_status": "scheduled",
+      "verification_status": "verified",
+      "publication_status": "published",
+      "sources": [
+        {
+          "source_id": "src_example_summit_official",
+          "url": "https://example-summit.org/press/2027-dates",
+          "observed_at": "2026-11-08T06:02:11Z",
+          "kind": "official_site"
+        }
+      ],
+      "missing_fields": [
+        "registration_deadline",
+        "registration_url"
+      ],
+      "validated_by": "validator:demo",
+      "validated_at": "2026-12-24T00:36:20Z",
+      "last_checked_at": "2026-11-08T06:02:11Z",
+      "created_at": "2026-12-24T00:36:20Z",
+      "updated_at": "2026-12-24T00:36:20Z"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "event_id": "af36e791-53eb-5ed7-a932-ec55316b8d43",
+      "score": 0.04918,
+      "chunk_type": "card",
+      "title": "Paris AI Investors Summit",
+      "start_date": "2027-03-16",
+      "verification_status": "verified",
+      "passage": "Paris AI Investors Summit — sommet, 2027.\nDates : du 16 mars 2027 au 17 mars 2027. Lieu : Palais des Congrès, Paris, France (présentiel).\nThèmes : Intelligence artificielle, Investissement & capital-risque.\nOrganisé par : Example Ventures.\nRésumé : Sommet à Paris, du 16 mars 2027 au 17 mars 2027.\nStatut : prévu ; vérifié par l'équipe AHEAD.",
+      "citation": {
+        "event_id": "af36e791-53eb-5ed7-a932-ec55316b8d43",
+        "title": "Paris AI Investors Summit",
+        "official_url": "https://example-summit.org/press/2027-dates",
+        "verification_status": "verified",
+        "source_urls": [
+          "https://example-summit.org/press/2027-dates"
+        ],
+        "observed_at": "2026-11-08T06:02:11Z",
+        "fields": []
+      }
+    }
+  ],
+  "applied_filters": {
+    "date_from": "2027-03-01",
+    "date_to": "2027-05-31",
+    "city": [
+      "paris"
+    ]
+  },
+  "model": "intfloat/multilingual-e5-small"
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "reco@1.0.0",
+  "items": [
+    {
+      "event_id": "af36e791-53eb-5ed7-a932-ec55316b8d43",
+      "rank": 1,
+      "reasons": [
+        {
+          "code": "theme_match",
+          "label": "Correspond à vos thèmes : Intelligence artificielle, Investissement & capital-risque."
+        },
+        {
+          "code": "location_match",
+          "label": "A lieu dans votre zone : Paris, France."
+        }
+      ],
+      "actions": [
+        {
+          "code": "prepare",
+          "label": "Préparer votre venue, du 16 mars 2027 au 17 mars 2027 ; date limite d'inscription à confirmer sur le site officiel.",
+          "deadline": null
+        }
+      ]
+    },
+    {
+      "event_id": "ee7256d5-7ca5-55bf-b8e2-34c8565d3d4e",
+      "rank": 2,
+      "reasons": [
+        {
+          "code": "theme_match",
+          "label": "Correspond à vos thèmes : Intelligence artificielle."
+        },
+        {
+          "code": "location_match",
+          "label": "A lieu dans votre zone : Newcastle-Upon-Tyne, Royaume-Uni."
+        },
+        {
+          "code": "deadline_soon",
+          "label": "Appel à intervenants ouvert jusqu'au 29 janvier 2027."
+        }
+      ],
+      "actions": [
+        {
+          "code": "submit_talk",
+          "label": "Proposer une intervention avant le 29 janvier 2027.",
+          "deadline": "2027-01-29"
+        }
+      ]
+    },
+    {
+      "event_id": "c7f4b5dc-d529-5a5b-b59c-fe97e6f192d3",
+      "rank": 3,
+      "reasons": [
+        {
+          "code": "theme_match",
+          "label": "Correspond à vos thèmes : Intelligence artificielle."
+        },
+        {
+          "code": "online_access",
+          "label": "En ligne : accessible depuis chez vous."
+        },
+        {
+          "code": "date_soon",
+          "label": "C'est bientôt : le 28 janvier 2027."
+        }
+      ],
+      "actions": [
+        {
+          "code": "prepare",
+          "label": "Préparer votre participation en ligne, le 28 janvier 2027 ; date limite d'inscription à confirmer sur le site officiel.",
+          "deadline": null
+        }
+      ]
+    }
+  ],
+  "relaxed_constraints": []
+}

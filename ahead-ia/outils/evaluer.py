@@ -44,21 +44,24 @@ def evaluer(embedder, llm=None, jour: date | None = None, precedent: dict | None
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("--llm", action="store_true")
-    avec_llm = options.parse_args().llm
+    options.add_argument("--sans-ecrire", action="store_true", help="affiche sans enregistrer de rapport")
+    args = options.parse_args()
     RAPPORTS.mkdir(parents=True, exist_ok=True)
     nom = f"rapport_{date.today():%Y%m%d}"
     anciens = sorted(p for p in RAPPORTS.glob("rapport_*.json") if p.stem < nom)
     precedent = json.loads(anciens[-1].read_text(encoding="utf-8")) if anciens else None
-    r = evaluer(embedder_par_defaut(), llm_par_defaut() if avec_llm else None, precedent=precedent)
-    (RAPPORTS / f"{nom}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (RAPPORTS / f"{nom}.md").write_text(en_markdown(r), encoding="utf-8", newline="\n")
+    r = evaluer(embedder_par_defaut(), llm_par_defaut() if args.llm else None, precedent=precedent)
+    if not args.sans_ecrire:
+        (RAPPORTS / f"{nom}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (RAPPORTS / f"{nom}.md").write_text(en_markdown(r), encoding="utf-8", newline="\n")
     for l in r["thresholds"]:
         v = lambda x: "     —" if x is None else f"{int(x * 1000) / 1000:6.3f}"
         print(f"{l['label']:38} seuil {l['threshold']:<5} officiel {v(l['official'])} ({l['official_verdict']})   "
               f"indicatif {v(l['indicative'])} ({l['indicative_verdict']})")
     print(f"\n{r['golden_set']['validated']} ligne(s) relue(s) par un humain sur {r['golden_set']['total']}")
     print("Décision :", r["go_no_go"])
-    print(f"Écrit : evaluation/rapports/{nom}.json et .md")
+    if not args.sans_ecrire:
+        print(f"Écrit : evaluation/rapports/{nom}.json et .md")
 
 
 if __name__ == "__main__":

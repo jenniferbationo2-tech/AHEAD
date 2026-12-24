@@ -1,0 +1,14 @@
+{
+  "profile": {
+    "themes": [
+      "ai_ml",
+      "venture_capital"
+    ],
+    "locations": {
+      "continents": [
+        "europe"
+      ]
+    }
+  },
+  "limit": 3
+}

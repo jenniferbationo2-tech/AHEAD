@@ -128,7 +128,7 @@ def llm_par_defaut() -> LLM | None:
     if choix in ("auto", "gemini") and cle:
         modeles.append(GeminiLLM(cle, reglage("AHEAD_GEMINI_MODELE", "gemini-flash-latest")))
     if choix in ("auto", "ollama"):
-        modeles.append(OllamaLLM(reglage("AHEAD_OLLAMA_MODELE", "llama3.1"),
+        modeles.append(OllamaLLM(reglage("AHEAD_OLLAMA_MODELE", "llama3.2:3b"),
                                  reglage("AHEAD_OLLAMA_URL", "http://localhost:11434"),
                                  float(reglage("AHEAD_OLLAMA_DELAI_S", "120"))))
     return LLMEnChaine(modeles) if modeles else None
