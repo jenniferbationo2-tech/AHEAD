@@ -63,3 +63,48 @@ def test_raisons_en_mots_sans_pourcentage():
 def test_le_score_ne_sort_pas():
     res = recommander(Profil(), [evt("IA")], AUJOURD_HUI)
     assert "score" not in res.recommendations[0].model_dump()
+
+
+# ── Actions, contrat C6, garde-fous ─────────────────────────────────
+
+def test_actions_fondees_sur_les_dates_de_la_fiche():
+    from ahead.recommandation import actions
+    dans = lambda j: AUJOURD_HUI + timedelta(days=j)
+    codes = lambda e: [a.code for a in actions(e, AUJOURD_HUI)]
+    base = evt("IA", jours=90)
+    assert codes(base) == ["prepare"] and actions(base, AUJOURD_HUI)[0].deadline is None
+    assert codes(base.model_copy(update={"registration_deadline": dans(20), "cfp_deadline": dans(5)})) == ["submit_talk", "register"]
+    clos = actions(base.model_copy(update={"registration_deadline": dans(-3)}), AUJOURD_HUI)[0]
+    assert clos.code == "prepare" and "closes" in clos.label
+    assert codes(base.model_copy(update={"cfp_deadline": dans(-1)})) == ["prepare"]
+    assert "reporté" in actions(base.model_copy(update={"event_status": "postponed"}), AUJOURD_HUI)[0].label
+
+
+def test_c6_contraintes_et_exclusions():
+    from ahead.contrats import DemandeRecommandation
+    from ahead.embeddings import FauxEmbedder
+    from ahead.recommandation import repondre_c6
+    evts = [evt(f"IA {i}", jours=10 + i) for i in range(6)] + [evt("Archivé").model_copy(update={"publication_status": "archived"})]
+    demande = DemandeRecommandation(profile={"themes": ["ai_ml"], "locations": {"countries": ["FR"]}},
+                                    exclude_event_ids=[evts[0].event_id], limit=5, date_from=AUJOURD_HUI + timedelta(days=12))
+    r = repondre_c6(demande, evts, AUJOURD_HUI, FauxEmbedder())
+    rendus = {i.event_id for i in r.items}
+    assert rendus == {e.event_id for e in evts[2:6]} and [i.rank for i in r.items] == [1, 2, 3, 4]
+    assert all("%" not in x.label for i in r.items for x in i.reasons)
+
+
+def test_similarite_ne_depasse_pas_un_theme_commun():
+    un, deux = evt("Un", themes=["ai_ml"], jours=200), evt("Deux", themes=["ai_ml", "data"], jours=200)
+    res = recommander(Profil(themes=["ai_ml", "data"]), [un, deux], AUJOURD_HUI, sens={str(un.event_id): 1.0})
+    assert titres(res)[0] == "Deux"
+
+
+def test_recommandation_sous_une_seconde():
+    import time
+    from ahead.contrats import DemandeRecommandation
+    from ahead.embeddings import FauxEmbedder
+    from ahead.recommandation import repondre_c6
+    evts = [evt(f"IA {i}", jours=i % 300 + 1) for i in range(1000)]
+    debut = time.perf_counter()
+    repondre_c6(DemandeRecommandation(profile={"themes": ["ai_ml"]}), evts, AUJOURD_HUI, FauxEmbedder())
+    assert time.perf_counter() - debut < 1
