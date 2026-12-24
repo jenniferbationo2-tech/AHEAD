@@ -104,7 +104,7 @@ def decrire(e: Evenement) -> tuple[str, list[str]]:
     champs = ["title", "event_type", "start_date", "event_format", "verification_status"]
     ou = ", en ligne"
     if e.event_format != "online" and _lieu(e):
-        ou, champs = f", à {_lieu(e)}", champs + ["city", "country_code"]
+        ou, champs = f" ; lieu : {_lieu(e)}", champs + ["city", "country_code"]
     elif e.event_format != "online":
         ou = ""
     statut = ""

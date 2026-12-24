@@ -225,7 +225,9 @@ def recommander(p: Profil, evenements: list[Evenement], aujourd_hui: date, k: in
                            actions=actions(e, aujourd_hui))
             for i, ((_, raisons), e) in enumerate(notes[:k])
         ],
-        relaxed_constraints=[c for c in ORDRE_RELACHEMENT if c in relachees],
+        # On n'annonce un élargissement que si un résultat affiché en dépend vraiment.
+        relaxed_constraints=[c for c in ORDRE_RELACHEMENT if c in relachees
+                             and any(not respecte(e, p, aujourd_hui, relachees - {c}) for _, e in notes[:k])],
     )
 
 

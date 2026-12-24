@@ -1,5 +1,5 @@
 {
-  "answer": "2 événements correspondent :\n- Deep Learning Indaba (fiche non vérifiée) : conférence du 11 juillet 2027 au 16 juillet 2027, à Johannesburg, Afrique du Sud. [188199f0-d598-5bd2-b28e-426c87be80c4]\n- AI Expo Africa : salon du 27 octobre 2027 au 28 octobre 2027, à Johannesburg, Afrique du Sud. [76f9d2e7-52e9-5ab2-864b-4345fd6e9537]",
+  "answer": "2 événements correspondent :\n- Deep Learning Indaba (fiche non vérifiée) : conférence du 11 juillet 2027 au 16 juillet 2027 ; lieu : Johannesburg, Afrique du Sud. [188199f0-d598-5bd2-b28e-426c87be80c4]\n- AI Expo Africa : salon du 27 octobre 2027 au 28 octobre 2027 ; lieu : Johannesburg, Afrique du Sud. [76f9d2e7-52e9-5ab2-864b-4345fd6e9537]",
   "citations": [
     {
       "event_id": "188199f0-d598-5bd2-b28e-426c87be80c4",
@@ -50,5 +50,5 @@
     "llm": null,
     "embedding": "intfloat/multilingual-e5-small"
   },
-  "latency_ms": 29
+  "latency_ms": 41
 }

@@ -1,5 +1,5 @@
 {
-  "answer": "Paris AI Investors Summit : sommet du 16 mars 2027 au 17 mars 2027, à Palais des Congrès, Paris, France. Prix : à partir de 290 EUR. [af36e791-53eb-5ed7-a932-ec55316b8d43]",
+  "answer": "Paris AI Investors Summit : sommet du 16 mars 2027 au 17 mars 2027 ; lieu : Palais des Congrès, Paris, France. Prix : à partir de 290 EUR. [af36e791-53eb-5ed7-a932-ec55316b8d43]",
   "citations": [
     {
       "event_id": "af36e791-53eb-5ed7-a932-ec55316b8d43",
@@ -33,5 +33,5 @@
     "llm": null,
     "embedding": "intfloat/multilingual-e5-small"
   },
-  "latency_ms": 5
+  "latency_ms": 6
 }

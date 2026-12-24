@@ -108,3 +108,8 @@ def test_recommandation_sous_une_seconde():
     debut = time.perf_counter()
     repondre_c6(DemandeRecommandation(profile={"themes": ["ai_ml"]}), evts, AUJOURD_HUI, FauxEmbedder())
     assert time.perf_counter() - debut < 1
+
+
+def test_elargissement_sans_effet_pas_annonce():
+    res = recommander(Profil(themes=["ai_ml"], continents=["europe"]), [evt("Seul")], AUJOURD_HUI)
+    assert titres(res) == ["Seul"] and res.relaxed_constraints == []
