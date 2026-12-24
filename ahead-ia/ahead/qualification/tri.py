@@ -8,19 +8,21 @@ from ahead.qualification.source import SourceAnnonce
 from ahead.qualification.structure import objet_evenement
 from ahead.referentiels import MOTIFS_THEMES
 
+# Noms propres d'événements : « DroidCon », « PyCon », « DevFest ». La casse compte : « beacon » n'en est pas un.
+_NOM_PROPRE = re.compile(r"\b(?:[A-Z]\w*(?:Con|CON|Conf|CONF|Fest|Nation|DEM)|\w+con)\b(?= \d{2,4}|[^\w]|$)")
+_ANNEE = re.compile(r"\b20\d\d\b")
 NOM_EVENEMENT = re.compile(
     r"\b(conf[ée]rences?|conf|con|summits?|sommets?|forums?|salons?|expo|symposium|congr[èe]s|congress|colloque|"
-    r"meetup|hackathon|webinaire|webinar|workshops?|ateliers?|days?|convention|festival|camp|fair|week)\b", re.I)
+    r"meetup|hackathon|webinaire|webinar|workshops?|ateliers?|days?|convention|festival|camp|fair|week|livestream|konferenz|tagung|tage)\b", re.I)
 _SIGNES = re.compile(
     r"\b(tickets?|billets?|register|registration|inscriptions?|inscrivez|speakers?|intervenants?|agenda|programme|"
     r"venue|sponsors?|call for (?:papers|proposals|speakers)|cfp|keynotes?|attendees|participants|join us|"
     r"aura lieu|se tiendra|takes? place|réunira)\b", re.I)
 _AUTRE_CHOSE = re.compile(
-    r"\b(we are hiring|we're hiring|job (?:offer|description|opening)|offre d'emploi|cdi|cdd|"
+    r"\b(we are hiring|we're hiring|job (?:offer|description|opening|board)|offre d'emploi|(?:en|un|contrat) cd[id]|"
     r"stage de fin d'[ée]tudes|recrut(?:e|ons|ement)|scholarships?|bourses? d'[ée]tudes?|"
     r"promo(?:tion)? de la semaine|soldes|en boutique|add to cart|ajouter au panier|"
-    r"recap|retour sur|compte[- ]rendu|release notes|changelog|pull requests?|"
-    r"code of conduct|privacy policy|politique de confidentialit[ée])\b", re.I)
+    r"recap|retour sur|compte[- ]rendu|release notes|changelog|pull requests?)\b", re.I)
 
 _SCHEMA = {"type": "object", "required": ["is_event", "in_scope", "reason"], "properties": {
     "is_event": {"type": "string", "enum": ["yes", "no", "uncertain"]},
@@ -51,14 +53,18 @@ def trier(source: SourceAnnonce, llm: LLM | None = None) -> Triage:
     tete = f"{source.titre}\n{source.corps[:1500]}"
     autre = _AUTRE_CHOSE.search(tete)
     signes = {m.group(1).lower() for m in _SIGNES.finditer(texte)}
-    nom, dates = NOM_EVENEMENT.search(tete), trouver_dates(texte)
+    nom, dates = NOM_EVENEMENT.search(tete) or _NOM_PROPRE.search(source.titre), trouver_dates(texte)
+    nom_en_titre = NOM_EVENEMENT.search(source.titre) or _NOM_PROPRE.search(source.titre)
 
-    if autre and not (NOM_EVENEMENT.search(source.titre) and dates):
+    if autre and not (nom_en_titre and (dates or _ANNEE.search(source.titre))):
         return Triage(is_event="no", in_scope=False, reason=f"Autre type de page : « {autre.group(0)} ».")
     if nom and dates and signes:
         return Triage(is_event="yes", in_scope=dans_perimetre,
                       reason=f"Mot d'événement (« {nom.group(0)} »), date (« {dates[0].extrait} ») et "
                              f"signe d'organisation (« {sorted(signes)[0]} »).")
+    if nom_en_titre and _ANNEE.search(source.titre) and (dates or len(signes) >= 2):
+        # « JSNation 2027 » + billets + intervenants : un événement, même si sa date n'est pas encore lisible.
+        return Triage(is_event="yes", in_scope=dans_perimetre, reason=f"Édition nommée dans le titre : « {source.titre[:80]} ».")
     if not nom and not dates and len(signes) < 2:
         return Triage(is_event="no", in_scope=False, reason="Ni nom d'événement, ni date, ni programme.")
 

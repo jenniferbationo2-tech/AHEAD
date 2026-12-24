@@ -61,7 +61,8 @@ class Chaine:
 
         champs, journal = extraire(source, self.llm)
         checks, drapeaux = verifier(champs, source, self.aujourd_hui(), journal, self.joindre)
-        titre = champs.title.value or source.titre
+        # Le <title> de la page complète le nom (« SunSecCon | The security conference »).
+        titre = " — ".join(dict.fromkeys(x for x in (champs.title.value, source.titre) if x))
         classification = classer(titre, source.corps, self.embedder)
         dedup = dedoublonner(champs, self.catalogue, self.embedder)
         decision, drapeaux = router(triage, champs, checks, classification, dedup, drapeaux, self.auto_publication)

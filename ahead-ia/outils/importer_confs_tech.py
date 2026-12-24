@@ -11,8 +11,8 @@ Usage (depuis ahead-ia) :
 Sortie : donnees/evenements/confs_tech.jsonl (un événement par ligne)
          + un bilan de ce qui a été gardé, fusionné ou écarté.
 
-Toutes les règles sont explicites (pas de LLM) : chaque thème vient soit du fichier
-de sujet de Confs.tech, soit d'un mot du titre.
+Toutes les règles sont explicites (pas de LLM) : chaque thème vient d'un mot du titre, ou du sujet
+Confs.tech quand la conférence n'en a qu'un.
 """
 import json
 import re
@@ -23,6 +23,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from ahead.contrats import Evenement
+from ahead.qualification.classification import SEUIL_THEME, choisir_themes, indices_themes
 
 SORTIE = Path(__file__).resolve().parent.parent / "donnees" / "evenements" / "confs_tech.jsonl"
 
@@ -36,18 +37,6 @@ THEME_PAR_SUJET = {
     "networking": "telecom",
     "iot": "industry_40",
 }
-
-# Mot du titre -> thème AHEAD (\b = mot entier, pour ne pas prendre « AI » dans « Paris »).
-THEME_PAR_MOT = [
-    (r"\b(AI|ML|LLM|GenAI|Artificial Intelligence|Machine Learning|Agentic)\b", "ai_ml"),
-    (r"\b(Robotics?)\b", "robotics"),
-    (r"\b(Cyber\w*|Security)\b", "cybersecurity"),
-    (r"\b(Cloud|Kubernetes)\b", "cloud_infra"),
-    (r"\b(Data|Analytics)\b", "data"),
-    (r"\b(Quantum)\b", "quantum"),
-    (r"\b(Fintech|Blockchain|Crypto)\b", "fintech_blockchain"),
-    (r"\b(Startups?|Founders?)\b", "startups"),
-]
 
 # Pays (tels qu'écrits par Confs.tech) -> code ISO + continent.
 PAYS = {
@@ -86,15 +75,11 @@ def format_evenement(conf):
     return "in_person"
 
 
-def themes(nom, sujets):
-    trouves = []
-    for sujet in sorted(sujets):
-        if sujet in THEME_PAR_SUJET:
-            trouves.append(THEME_PAR_SUJET[sujet])
-    for motif, theme in THEME_PAR_MOT:
-        if re.search(motif, nom, re.I):
-            trouves.append(theme)
-    return list(dict.fromkeys(trouves))[:3]  # sans doublon, 3 au maximum
+def themes(nom, sujets, embedder=None):
+    """Même classement que la chaîne : le titre d'abord. Un sujet d'annuaire ne suffit que s'il est le SEUL sujet
+    (« DevOpsCon », classée à la fois data, devops et sre, n'est pas un événement de données)."""
+    annuaire = [THEME_PAR_SUJET.get(s, f"sans equivalent : {s}") for s in sorted(sujets)]
+    return [t.code for t in choisir_themes(indices_themes(nom, "", annuaire, embedder)) if t.confiance >= SEUIL_THEME]
 
 
 def charger(depot, aujourd_hui):

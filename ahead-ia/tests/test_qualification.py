@@ -238,3 +238,31 @@ def test_contracts_a_jour():
     """contracts/ est généré : s'il diffère du code, lancer python -m outils.exporter_contrats."""
     for nom, contenu in contenu_attendu().items():
         assert json.loads((RACINE / "contracts" / nom).read_text(encoding="utf-8")) == contenu, nom
+
+
+# ── Défauts trouvés sur de vraies pages (décembre 2026) ─────────────
+
+def test_heure_utc_convertie_en_jour_local(chaine):
+    lieu = {"@type": "Place", "address": {"addressLocality": "Kathmandu", "addressCountry": "NP"}}
+    f = chaine.qualifier(annonce(texte=None, donnees=JSONLD | {"location": lieu, "startDate": "2027-01-08T18:15:00.000Z",
+                                                              "endDate": "2027-01-10T18:14:00.000Z"}))
+    assert (str(f.fields.start_date.value), str(f.fields.end_date.value)) == ("2027-01-09", "2027-01-10")
+
+
+def test_jour_et_annee_separes_dans_le_titre(chaine):
+    raw = annonce("Join us in Paris. Register now. Early bird until January 15, 2027.", titre="GTC AI Conference 2027 | March 15–18 | Paris")
+    f = valide(chaine.qualifier(raw))
+    assert str(f.fields.start_date.value) == "2027-03-15" and toutes_prouvees(f, raw)
+    assert f.fields.title.value == "GTC AI Conference"
+
+
+@pytest.mark.parametrize("titre", ["Home", "Home | 2027", "2027 Conference", "Accueil"])
+def test_titre_de_page_generique_refuse(chaine, titre):
+    f = chaine.qualifier(annonce(PRESSE, titre=titre))
+    assert f.fields.title.value is None and "missing_required" in f.flags
+
+
+def test_mentions_de_l_ia_ne_font_pas_un_evenement_ia(chaine):
+    texte = "React Summit, 16-17 March 2027, Paris. Tickets on sale. " + "Workshops about hooks and rendering for frontend engineers. " * 12 + "AI tools too."
+    themes = chaine.qualifier(annonce(texte, titre="React Summit 2027")).classification.themes
+    assert all(t.confidence < 0.6 for t in themes)

@@ -1,12 +1,13 @@
 """Étape 2a — Extraction depuis les données structurées (JSON-LD schema.org/Event ou item Confs.tech)."""
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 from ahead.contrats import Fields
 from ahead.qualification.source import SourceAnnonce, champ, extrait_json
-from ahead.referentiels import DEVISES, code_pays
+from ahead.referentiels import DEVISES, VILLES, code_pays, ville_simple
 
 # Pages qui vendent ou annoncent l'événement des autres : jamais un « site officiel » sûr.
 DOMAINES_TIERS = ("eventbrite.", "weezevent.", "meetup.com", "lu.ma", "luma.com", "linkedin.com", "facebook.com",
@@ -48,6 +49,24 @@ def _jour(texte: Any) -> date | None:
         return None
 
 
+def _en_heure_locale(texte: Any, fuseau: str | None) -> Any:
+    """« 2027-03-09T23:00:00Z » à Zurich, c'est déjà le 10 mars. Seules les heures données en UTC sont converties."""
+    if not fuseau or not re.search(r"T\d\d:\d\d.*(?:Z|\+00:?00)$", str(texte)):
+        return texte
+    try:
+        return datetime.fromisoformat(str(texte)).astimezone(ZoneInfo(fuseau)).isoformat()
+    except (ValueError, KeyError):
+        return texte
+
+
+def _fuseau(o: dict) -> str | None:
+    lieu = _premier(o.get("location"))
+    adresse = _premier(lieu.get("address")) if isinstance(lieu, dict) else None
+    ville = adresse.get("addressLocality") if isinstance(adresse, dict) else None
+    connue = VILLES.get(ville_simple(ville)) if isinstance(ville, str) else None
+    return connue[2] if connue else None
+
+
 def _heure(texte: Any) -> str | None:
     m = re.match(r"\d{4}-\d\d-\d\dT(\d\d:\d\d)", str(texte))
     return m.group(1) if m and m.group(1) != "00:00" else None
@@ -76,15 +95,19 @@ def extraire_structure(source: SourceAnnonce) -> Fields:
 
     if isinstance(o.get("name"), str):
         poser("title", sans_annee(o["name"]), "name")
-    debut, fin = _jour(o.get("startDate")), _jour(o.get("endDate"))
+    fuseau = _fuseau(o)
+    debut_local, fin_local = (_en_heure_locale(o.get(k), fuseau) for k in ("startDate", "endDate"))
+    debut, fin = _jour(debut_local), _jour(fin_local)
+    if debut and fin and fin > debut and str(fin_local)[11:16] == "00:00" and "T" in str(o.get("endDate")):
+        fin -= timedelta(days=1)     # « se termine à minuit » : la veille est le dernier jour
     if debut:
         poser("start_date", debut, "startDate")
         poser("date_precision", "day", "startDate")
         poser("edition_year", debut.year, "startDate")
-        poser("start_time", _heure(o["startDate"]), "startDate")
+        poser("start_time", _heure(debut_local), "startDate")
     if fin:
         poser("end_date", fin, "endDate")
-        poser("end_time", _heure(o["endDate"]), "endDate")
+        poser("end_time", _heure(fin_local), "endDate")
     url = o.get("url")
     if isinstance(url, str) and url.startswith("http"):
         poser("official_url", url, "url", confiance=0.5 if est_tiers(url) else 0.95)
@@ -122,7 +145,9 @@ def _jsonld(o, poser, source):
         if isinstance(adresse, dict):
             for nom, cle in (("city", "addressLocality"), ("region", "addressRegion"), ("address", "streetAddress")):
                 if isinstance(adresse.get(cle), str):
-                    poser(nom, adresse[cle].strip(), cle, dans=adresse)
+                    valeur = adresse[cle].strip()
+                    # « San Diego, California » : la ville seule ; la région a son propre champ.
+                    poser(nom, valeur.split(",")[0].strip() if nom == "city" else valeur, cle, dans=adresse)
             pays = adresse.get("addressCountry")
             nom_pays = pays.get("name") if isinstance(pays, dict) else pays
             if isinstance(nom_pays, str):

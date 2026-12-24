@@ -8,7 +8,8 @@ from ahead.qualification.dates import DateTrouvee, trouver_dates
 from ahead.qualification.source import SourceAnnonce, champ
 from ahead.qualification.structure import est_tiers, sans_annee
 from ahead.qualification.tri import NOM_EVENEMENT
-from ahead.referentiels import DEVISES, VILLES, pays_dans, villes_dans
+from ahead.referentiels import DEVISES, VILLES, pays_dans, sans_accents, villes_dans
+from ahead.texte import MOIS_FR, titre_normalise
 
 _CFP = r"call for (?:papers|proposals|speakers|participation)|cfp|appel [àa] (?:communications?|intervenants?|contributions?)|" \
        r"(?:paper|abstract|talk|proposal)s? submissions?|submit (?:a|your) (?:talk|paper|proposal)|soumission"
@@ -29,7 +30,7 @@ _EN_LIGNE = re.compile(
     r"webinaire|webinar)\b", re.I)
 _HYBRIDE = re.compile(
     r"\b(hybrid (?:event|conference|format|edition)|hybrid|hybride|(?:in[- ]person|on[- ]?site) (?:and|or|&) (?:online|virtual\w*)|"
-    r"(?:online|virtual\w*) (?:and|or|&) (?:in[- ]person|on[- ]?site)|en pr[ée]sentiel et en ligne)\b", re.I)
+    r"(?:online|virtual\w*) (?:and|or|&|\+) (?:in[- ]person|on[- ]?site)|\w+,? (?:and|or|&|\+|oder|und) online(?! (?:and|or|shop|store|form))|en pr[ée]sentiel et en ligne)\b", re.I)
 _ANNULE = re.compile(r"\b((?:event|conference|summit|edition|[ée]v[ée]nement|conf[ée]rence|[ée]dition|sommet|salon)\b[^.\n]{0,60}?"
                      r"\b(?:is|has been|was|est|a [ée]t[ée])\s+(?:cancell?ed|annul[ée]e?)|cancell?ed event)\b", re.I)
 _REPORTE = re.compile(r"\b((?:event|conference|summit|edition|[ée]v[ée]nement|conf[ée]rence|[ée]dition|sommet|salon)\b[^.\n]{0,60}?"
@@ -45,10 +46,29 @@ _CFA_CENTRE = {"CM", "GA", "CG", "TD", "CF", "GQ"}
 _CFA_OUEST = {"SN", "CI", "ML", "BJ", "TG", "NE", "BF", "GW"}
 
 
+def date_du_titre(titre: str) -> DateTrouvee | None:
+    """« GTC 2027 | March 15–18 » : jour et année sont tous deux écrits, mais séparés. Une seule année possible."""
+    annees = set(re.findall(r"\b20\d\d\b", titre))
+    if len(annees) != 1 or any(d.precision == "day" for d in trouver_dates(titre)):
+        return None
+    annee = annees.pop()
+    sans = re.sub(r"\b20\d\d\b", " " * 4, titre)
+    for m in re.finditer(r"[^|()·•]+", sans):
+        for d in trouver_dates(m.group(0).rstrip(" ,.—–-") + " " + annee):
+            if d.precision == "day":
+                jours = d.extrait[: -len(annee)].strip()
+                i, j = titre.find(jours), titre.find(annee)
+                extrait = titre[min(i, j):max(i + len(jours), j + 4)]
+                return DateTrouvee(d.debut, d.fin, "day", extrait, min(i, j)) if i >= 0 else None
+    return None
+
+
 def date_de_l_evenement(source: SourceAnnonce) -> tuple[DateTrouvee | None, list[DateTrouvee]]:
     """La meilleure date candidate, et toutes les dates du texte qui pourraient être celle de l'événement."""
     texte = source.texte
     candidates = [d for d in trouver_dates(texte) if not _PAS_LA_DATE.search(texte[max(0, d.position - 70):d.position])]
+    if en_titre := date_du_titre(source.titre):
+        return en_titre, [en_titre, *candidates]
     if not candidates:
         return None, []
     repetitions = Counter((d.debut, d.precision) for d in candidates)
@@ -63,9 +83,23 @@ def date_de_l_evenement(source: SourceAnnonce) -> tuple[DateTrouvee | None, list
     return max(candidates, key=note), candidates
 
 
+_TITRES_VIDES = set("home homepage accueil page welcome bienvenue conference conferences event events summit the of and "
+                    "official website site programme program agenda".split()) | {sans_accents(m) for m in MOIS_FR}
+
+
+def _nomme_un_evenement(morceau: str) -> bool:
+    """Faux pour « Home », « 2027 Conference », « Paris », « 7 - 9 December »."""
+    normal = titre_normalise(morceau)
+    return bool({m for m in normal.split() if not m.isdigit()} - _TITRES_VIDES) and normal not in VILLES
+
+
 def _titre(source: SourceAnnonce):
     """Le morceau du <title> qui ressemble à un nom d'événement (« Home | Dutch AI Conference 2027 »)."""
     morceaux = [m.strip() for m in re.split(r"\s+[|–—·•:-]\s+|\s*[|•»]\s*|: ", source.titre) if m.strip()]
+    if not morceaux:
+        return None
+    # « Home », « Conference », « 2027 » : rien d'officiel là-dedans.
+    morceaux = [m for m in morceaux if _nomme_un_evenement(m)]
     if not morceaux:
         return None
     avec_nom = [m for m in morceaux if NOM_EVENEMENT.search(m) or re.search(r"\b20\d\d\b", m)]
@@ -164,7 +198,8 @@ def _lieu(source: SourceAnnonce, pres_de: int) -> dict[str, Any]:
     if villes:
         # La ville citée le plus près de la date de l'événement ; confiance moindre s'il y en a plusieurs.
         cle, extrait, position = min(villes, key=lambda v: abs(v[2] - pres_de))
-        nom, pays, fuseau = VILLES[cle]
+        _, pays, fuseau = VILLES[cle]
+        nom = extrait.title() if extrait.isupper() else extrait     # tel qu'écrit dans la source
         seule = len({VILLES[v[0]][1:] for v in villes}) == 1
         f["city"] = champ(nom, extrait, 0.88 if seule else 0.7, "rule")
         cites = {c for c in pays_dans(texte)}

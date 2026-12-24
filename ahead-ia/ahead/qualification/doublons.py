@@ -5,16 +5,16 @@
 - possible_duplicate : très proche, mais un élément diffère ou manque. Un humain tranche.
 - new                : tout le reste. Une autre année du même événement est une nouvelle édition.
 """
-import re
 import uuid
 from datetime import date, timedelta
+from urllib.parse import urlparse
 
 from ahead.contrats import Dedup, DedupMatch, Evenement, Fields
 from ahead.embeddings import Embedder
-from ahead.referentiels import sans_accents
+from ahead.referentiels import meme_nom_de_ville
 from ahead.texte import titre_normalise
 
-SEUIL_SEMANTIQUE = 0.93   # cosinus e5 entre deux titres ; calibré par outils/calibrer_doublons.py
+SEUIL_SEMANTIQUE = 0.95   # cosinus e5 entre deux titres : à 0,93, « DevOpsCon Berlin » = « IT Security Summit Berlin »
 _VIDES = {"the", "conference", "conf", "summit", "of", "on", "and", "in", "for", "de", "la", "le", "et"}
 
 
@@ -22,8 +22,12 @@ def meme_ville(a: str | None, b: str | None) -> bool | None:
     """None = on ne sait pas (l'une des deux manque)."""
     if not a or not b:
         return None
-    propre = lambda v: re.sub(r",.*", "", sans_accents(v).lower()).strip()
-    return propre(a) == propre(b)
+    return meme_nom_de_ville(a, b)
+
+
+def meme_site(a: str | None, b: str | None) -> bool:
+    hote = lambda u: urlparse(u or "").netloc.lower().removeprefix("www.")
+    return bool(hote(a)) and hote(a) == hote(b)
 
 
 def se_chevauchent(d1: date, f1: date | None, d2: date, f2: date | None, marge: int = 0) -> bool:
@@ -56,7 +60,7 @@ def dedoublonner(champs: Fields, catalogue: list[Evenement], embedder: Embedder 
         if meme_titre:
             series = serie(titre)     # le même nom existe déjà : édition d'une série
         if not debut:
-            if meme_titre:
+            if meme_titre or (meme_site(champs.official_url.value, e.official_url) and _proches(titre, e.title)):
                 possibles.append(DedupMatch(event_id=e.event_id, similarity=0.7, method="rule"))
             continue
         ville = meme_ville(champs.city.value, e.city)
@@ -71,6 +75,8 @@ def dedoublonner(champs: Fields, catalogue: list[Evenement], embedder: Embedder 
         elif meme_titre and memes_dates:
             possibles.append(DedupMatch(event_id=e.event_id, similarity=0.9, method="rule"))
         elif memes_dates and ville is not False and _proches(titre, e.title):
+            possibles.append(DedupMatch(event_id=e.event_id, similarity=0.85, method="rule"))
+        elif memes_dates and ville is not False and meme_site(champs.official_url.value, e.official_url):
             possibles.append(DedupMatch(event_id=e.event_id, similarity=0.85, method="rule"))
         elif memes_dates and (ville or en_ligne):
             voisins.append(e)

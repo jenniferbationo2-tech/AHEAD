@@ -108,20 +108,20 @@ DEVISES = frozenset(
 VOCABULAIRE_THEMES = {
     "ai_ml": r"A\.?I\.?|ML|IA|LLMs?|MLOps|GenAI|GENAIX|artificial intelligence|machine learning|deep learning|agentic|"
              r"generative ai|intelligence artificielle|apprentissage automatique|neural networks?|computer vision|"
-             r"nlp|AiX",
+             r"nlp|AiX|(?-i:[A-Z][a-z]+AI)",
     "data": r"data(?!\s+cent(?:er|re))|big data|analytics|données|data ?science|databases?|bases? de données|PyData|SciPy|SQL|PostgreSQL|dbt",
     "cloud_infra": r"cloud|kubernetes|kubecon|k8s|devops\w*|SRE|serverless|platform engineering|infrastructure|"
                    r"data cent(?:er|re)s?|AWS|Azure|observability|containers?",
-    "cybersecurity": r"cyber\w*|security|sécurité informatique|infosec|\w*seccon|\w*sec con|BSides|hack(?:ers?|ing)?|"
+    "cybersecurity": r"cyber\w*|security|sécurité informatique|infosec|\w*seccon|\w*sec con|BSides|hackers?|"
                      r"pentest\w*|OWASP|ransomware|FutureSec|Unhacked",
     "semiconductors": r"semiconductors?|semi-?conducteurs?|chips?|FPGA|embedded|puces? électroniques?",
-    "telecom": r"telecoms?|télécoms?|5G|6G|networking|réseaux télécoms?|broadband|satcom",
+    "telecom": r"telecoms?|télécoms?|5G|6G|network engineering|réseaux télécoms?|broadband|satcom",
     "robotics": r"robot(?:ics?|ique|s)?|autonomous systems|drones?|ROSCon",
     "quantum": r"quantum|quantique",
     "industry_40": r"industr(?:y|ie) 4\.0|IoT|internet of things|internet des objets|smart (?:factory|manufacturing)|"
                    r"usine du futur|digital twins?",
-    "edtech": r"ed-?tech|e-?learning|éducation numérique|learning technolog(?:y|ies)",
-    "space": r"space ?tech|spatial(?:e|es)?|aerospace|satellites?|newspace",
+    "edtech": r"ed-?tech|e-?learning|éducation numérique|learning technolog(?:y|ies)|technology,? education",
+    "space": r"space ?tech|spatial(?:e|es)?|aerospace|satellite (?:communications?|imagery|industry)|newspace",
     "energy_climate": r"climate ?tech|clean ?tech|green ?tech|energy|énergie|climat|sustainab\w+|décarbonation",
     "health_biotech": r"health ?tech|e-?health|healthcare|santé numérique|e-?santé|bio-?tech\w*|medtech",
     "fintech_blockchain": r"fin-?tech|blockchain|crypto(?:currency|currencies)?|web3|bitcoin|ethereum|defi|payments?|paiements?",
@@ -130,7 +130,7 @@ VOCABULAIRE_THEMES = {
     "digital_policy": r"digital policy|régulation|regulation|AI Act|GDPR|RGPD|gouvernance (?:de l'internet|numérique)|"
                       r"internet governance|privacy",
     "venture_capital": r"venture capital|capital-risque|investisseurs?|investors?|VCs?|private equity",
-    "startups": r"start-?ups?|founders?|entrepreneur\w*|scale-?ups?|pitch",
+    "startups": r"start-?ups?|founders?|entrepreneur\w*|scale-?ups?",
     "agritech": r"agri-?tech|agtech|agriculture|smart farming|agricole",
 }
 MOTIFS_THEMES = {t: re.compile(rf"(?<!\w)(?:{m})(?!\w)", re.I) for t, m in VOCABULAIRE_THEMES.items()}
@@ -193,7 +193,8 @@ def _chercher(motif, texte):
 
 def villes_dans(texte: str) -> list[tuple[str, str, int]]:
     # Une ville s'écrit avec une majuscule : évite « nice », « lima bean »...
-    return [x for x in _chercher(_MOTIF_VILLES, texte) if x[1][:1].isupper()]
+    # « Jakarta EE » est un logiciel, pas une ville.
+    return [x for x in _chercher(_MOTIF_VILLES, texte) if x[1][:1].isupper() and texte[x[2] + len(x[1]):][:3] != " EE"]
 
 
 def pays_dans(texte: str) -> list[tuple[str, str, int]]:
@@ -208,3 +209,28 @@ def code_pays(nom_ou_code: str | None) -> str | None:
     if brut.upper() in CODES_ISO and len(brut) == 2:
         return brut.upper()
     return PAYS_PAR_NOM.get(sans_accents(brut).lower())
+
+
+# Écritures d'une même ville selon la langue.
+_ALIAS_VILLES = [{"londres", "london"}, {"bruxelles", "brussels", "brussel"}, {"geneve", "geneva"}, {"barcelone", "barcelona"},
+                 {"lisbonne", "lisbon", "lisboa"}, {"copenhague", "copenhagen"}, {"varsovie", "warsaw", "warszawa"}, {"pekin", "beijing"},
+                 {"le caire", "cairo"}, {"le cap", "cape town"}, {"alger", "algiers"}, {"bangalore", "bengaluru"},
+                 {"singapour", "singapore"}, {"riyad", "riyadh"}, {"new york", "new york city"}, {"delhi", "new delhi"},
+                 {"cologne", "koln"}, {"munich", "munchen"}, {"prague", "praha"}, {"vienna", "vienne", "wien"}, {"milan", "milano"},
+                 {"rome", "roma"}, {"nuremberg", "nurnberg"}, {"seville", "sevilla"}, {"frankfurt", "frankfurt am main", "francfort"},
+                 {"athens", "athenes"}, {"edinburgh", "edimbourg"}]
+
+
+def ville_simple(nom: str) -> str:
+    """« San Diego, CA » -> « san diego » ; « Newcastle-Upon-Tyne » -> « newcastle upon tyne » ; « Praha 5 » -> « praha »."""
+    plat = sans_accents(nom).lower().split(",")[0]
+    return " ".join(re.sub(r"[-\d]", " ", plat).split())
+
+
+def ecritures_ville(nom: str) -> set[str]:
+    cle = ville_simple(nom)
+    return next((g for g in _ALIAS_VILLES if cle in g), {cle})
+
+
+def meme_nom_de_ville(a: str, b: str) -> bool:
+    return bool(ecritures_ville(a) & ecritures_ville(b))
