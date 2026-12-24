@@ -17,7 +17,7 @@ from uuid import UUID
 import numpy as np
 
 from ahead.contrats import Evenement, Filtres, RagDocument
-from ahead.referentiels import sans_accents
+from ahead.referentiels import meme_nom_de_ville
 from ahead.texte import mots
 
 
@@ -27,6 +27,7 @@ class IndexVectoriel(Protocol):
     def supprimer(self, event_id: UUID) -> bool: ...
     def nombre(self) -> int: ...
     def evenements(self) -> list[Evenement]: ...
+    def vecteurs(self) -> dict[UUID, np.ndarray]: ...                   # event_id -> vecteur de la fiche
     def lire(self, chunk_id: str) -> tuple[RagDocument, Evenement]: ...
     def par_vecteur(self, vecteur: np.ndarray, filtres: Filtres, k: int) -> list[tuple[str, float]]: ...
     def par_mots(self, requete: str, filtres: Filtres, k: int) -> list[tuple[str, float]]: ...
@@ -44,10 +45,9 @@ def respecte_filtres(doc: RagDocument, f: Filtres) -> bool:
         return False
     if f.date_to and m.start_date > f.date_to:
         return False
-    villes = {sans_accents(v).lower() for v in f.city}
     return ((not f.continent or m.continent in f.continent)
             and (not f.country_code or m.country_code in f.country_code)
-            and (not villes or sans_accents((m.city or "").split(",")[0]).lower() in villes)
+            and (not f.city or any(meme_nom_de_ville(m.city or "", v) for v in f.city))
             and (not f.themes or bool(set(f.themes) & set(m.themes)))
             and (not f.event_type or m.event_type in f.event_type)
             and (not f.event_format or m.event_format in f.event_format)
@@ -113,6 +113,10 @@ class IndexSQLite:
     def evenements(self):
         with self._verrou:
             return list({d[1].event_id: d[1] for d in self._docs.values()}.values())
+
+    def vecteurs(self):
+        with self._verrou:
+            return {d[1].event_id: d[2] for d in self._docs.values() if d[0].chunk_type == "card"}
 
     def lire(self, chunk_id):
         with self._verrou:

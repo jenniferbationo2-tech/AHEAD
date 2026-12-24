@@ -14,7 +14,9 @@ Les règles de l'Annexe B §8.2 :
   6. Actions : s'inscrire, proposer une intervention, ou préparer. Toute date limite citée vient de la fiche.
 """
 from datetime import date
+from uuid import UUID
 
+import numpy as np
 from pydantic import BaseModel, Field
 
 from ahead.contrats import (ActionC6, CodePays, DemandeRecommandation, Evenement, RaisonC6, RecommandationC6,
@@ -22,7 +24,8 @@ from ahead.contrats import (ActionC6, CodePays, DemandeRecommandation, Evenement
 from ahead.embeddings import Embedder
 from ahead.enums import (CONTINENT_LIBELLES, EVENT_FORMATS, EVENT_TYPES, THEMES, Continent,
                          EventFormat, EventType, Theme)
-from ahead.referentiels import NOM_PAYS_FR, sans_accents
+from ahead.rag.document import texte_a_vectoriser
+from ahead.referentiels import NOM_PAYS_FR, meme_nom_de_ville
 from ahead.texte import date_en_lettres, periode_en_lettres
 
 VERSION_MODELE = "reco@1.0.0"
@@ -87,9 +90,8 @@ def lieu_en_mots(e: Evenement) -> str:
 
 def dans_la_zone(e: Evenement, p: Profil) -> bool:
     """Continents, pays et villes demandés s'additionnent : il suffit que l'un corresponde."""
-    villes = {sans_accents(v).lower() for v in p.cities}
     return (e.continent in p.continents or e.country_code in p.countries
-            or sans_accents((e.city or "").split(",")[0]).lower() in villes)
+            or any(meme_nom_de_ville(e.city or "", v) for v in p.cities))
 
 
 def lieu_demande(p: Profil) -> bool:
@@ -179,13 +181,17 @@ def actions(e: Evenement, aujourd_hui: date) -> list[ActionC6]:
 
 # ── Similarité de sens (facultative) ────────────────────────────────
 
-def similarites(p: Profil, evenements: list[Evenement], embedder: Embedder) -> dict[str, float]:
-    """Proximité profil / événement, ramenée entre 0 et 1 SUR CE LOT. Sans thème demandé, rien à comparer."""
+def similarites(p: Profil, evenements: list[Evenement], embedder: Embedder,
+                vecteurs: dict[UUID, np.ndarray] | None = None) -> dict[str, float]:
+    """Proximité profil / événement, ramenée entre 0 et 1 SUR CE LOT. Sans thème demandé, rien à comparer.
+    `vecteurs` : ceux de l'index RAG. Les réutiliser évite de vectoriser tout le catalogue à chaque demande."""
     if not p.themes or not evenements:
         return {}
     profil = embedder.encoder([", ".join(THEMES[t] for t in p.themes)], "query")[0]
-    textes = [f"{e.title}. {', '.join(e.keywords)} {e.short_description or ''}".strip() for e in evenements]
-    notes = embedder.encoder(textes, "passage") @ profil
+    connus = dict(vecteurs or {})
+    if nouveaux := [e for e in evenements if e.event_id not in connus]:
+        connus |= zip([e.event_id for e in nouveaux], embedder.encoder([texte_a_vectoriser(e) for e in nouveaux], "passage"))
+    notes = np.stack([connus[e.event_id] for e in evenements]) @ profil
     ecart = float(notes.max() - notes.min())
     if ecart < 1e-6:
         return {}
@@ -226,7 +232,7 @@ def recommander(p: Profil, evenements: list[Evenement], aujourd_hui: date, k: in
 # ── Contrat C6 : ce que Luc appelle ─────────────────────────────────
 
 def repondre_c6(demande: DemandeRecommandation, evenements: list[Evenement], aujourd_hui: date,
-                embedder: Embedder | None = None) -> ReponseRecommandation:
+                embedder: Embedder | None = None, vecteurs: dict[UUID, np.ndarray] | None = None) -> ReponseRecommandation:
     """Traduit le contrat C6 vers le moteur, et le résultat vers le contrat. Le score n'y figure pas."""
     d, exclus = demande.profile, set(demande.exclude_event_ids)
     profil = Profil(themes=d.themes, continents=d.locations.continents, countries=d.locations.countries,
@@ -237,7 +243,8 @@ def repondre_c6(demande: DemandeRecommandation, evenements: list[Evenement], auj
     sens = {}
     if embedder:
         # Seuls les événements encore possibles sont comparés : la similarité reste rapide.
-        sens = similarites(profil, [e for e in candidats if respecte(e, profil, aujourd_hui, set(ORDRE_RELACHEMENT[:3]))], embedder)
+        sens = similarites(profil, [e for e in candidats if respecte(e, profil, aujourd_hui, set(ORDRE_RELACHEMENT[:3]))],
+                           embedder, vecteurs)
     resultat = recommander(profil, candidats, aujourd_hui, demande.limit, sens)
     return ReponseRecommandation(
         model_version=VERSION_MODELE, relaxed_constraints=resultat.relaxed_constraints,

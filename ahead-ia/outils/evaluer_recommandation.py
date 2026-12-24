@@ -2,93 +2,98 @@
 Mesure du moteur de pertinence sur les profils types.
 
 Usage (depuis ahead-ia) :
-    .venv\\Scripts\\python.exe -m outils.evaluer_recommandation
+    python -m outils.evaluer_recommandation
 
-1er lancement : écrit evaluation/jugements.csv avec le top 5 de chaque profil
-                et une colonne « pertinent » vide.
-Vous ouvrez ce fichier (Excel) et mettez 1 (pertinent) ou 0 (pas pertinent) sur chaque ligne.
-2e lancement  : lit vos jugements et calcule la précision@5 (seuil MVP : 0,6).
+Affiche le top 5 de chaque profil et AJOUTE à evaluation/jugements.csv les lignes jamais jugées.
+Mettez 1 (pertinent) ou 0 dans la colonne « pertinent », gardez le format CSV, puis relancez :
+la précision@5 (seuil MVP : 0,6) n'est donnée que si les 5 résultats de chaque profil sont jugés.
 
-Mesures automatiques à chaque lancement :
-  - violations de contraintes (seuil : 0) ;
-  - temps de calcul par profil ;
-  - présence d'au moins une raison et d'aucun pourcentage dans les raisons.
+Contrôles automatiques : contraintes violées (seuil 0), raisons présentes et sans pourcentage, temps de calcul.
+Le catalogue et la date du jour sont ceux du catalogue de test, pour que la mesure soit rejouable.
 """
 import csv
 import time
-from datetime import date
-from pathlib import Path
 
 import yaml
 
-from ahead.contrats import Evenement
+from ahead.config import RACINE
 from ahead.enums import THEMES
-from ahead.recommandation import Profil, recommander, respecte
+from ahead.rag.document import texte_a_vectoriser
+from ahead.recommandation import Profil, recommander, respecte, similarites
 
-RACINE = Path(__file__).resolve().parent.parent
-EVENEMENTS = RACINE / "donnees" / "evenements" / "confs_tech.jsonl"
 PROFILS = RACINE / "evaluation" / "profils.yaml"
 JUGEMENTS = RACINE / "evaluation" / "jugements.csv"
 COLONNES = ["profil", "rang", "pertinent", "titre", "dates", "lieu", "format", "themes", "raisons"]
 
 
-def charger_evenements():
-    with EVENEMENTS.open(encoding="utf-8") as f:
-        return [Evenement.model_validate_json(ligne) for ligne in f if ligne.strip()]
+def lire_profils() -> dict[str, dict]:
+    return yaml.safe_load(PROFILS.read_text(encoding="utf-8"))
+
+
+def lire_lignes() -> list[dict]:
+    if not JUGEMENTS.exists():
+        return []
+    with JUGEMENTS.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def lire_jugements() -> dict[tuple[str, str], int]:
+    """(profil, titre) -> 1 ou 0. Une case vide n'est pas un jugement."""
+    return {(l["profil"], l["titre"]): int(l["pertinent"]) for l in lire_lignes() if l["pertinent"].strip() in ("0", "1")}
+
+
+def classer_profils(evenements, embedder, jour, k=5):
+    """Pour chaque profil : (nom, résultat, nombre de contraintes violées, durée en secondes)."""
+    par_id = {str(e.event_id): e for e in evenements}
+    vecteurs = None
+    if embedder:     # comme dans le service : calculés une fois, à l'indexation
+        vecteurs = dict(zip([e.event_id for e in evenements], embedder.encoder([texte_a_vectoriser(e) for e in evenements], "passage")))
+    for nom, donnees in lire_profils().items():
+        profil = Profil(**{c: v for c, v in donnees.items() if c != "description"})
+        debut = time.perf_counter()
+        sens = similarites(profil, evenements, embedder, vecteurs) if embedder else None
+        resultat = recommander(profil, evenements, jour, k, sens)
+        duree = time.perf_counter() - debut
+        fautes = sum(not respecte(par_id[r.event_id], profil, jour, set(resultat.relaxed_constraints))
+                     or any("%" in x.texte for x in r.reasons) for r in resultat.recommendations)
+        yield nom, resultat, fautes, duree
 
 
 def main():
-    aujourd_hui = date.today()
-    evenements = charger_evenements()
-    par_id = {str(e.event_id): e for e in evenements}
-    profils = yaml.safe_load(PROFILS.read_text(encoding="utf-8"))
+    from ahead.embeddings import embedder_par_defaut
+    from ahead.evaluation.mesures import JOUR_TEST, lire_catalogue
+    evenements, embedder = lire_catalogue(), embedder_par_defaut()
+    embedder.encoder(["chauffe"], "query")
+    par_id, profils, juges = {str(e.event_id): e for e in evenements}, lire_profils(), lire_jugements()
+    lignes, connues, violations, precisions = lire_lignes(), {(l["profil"], l["titre"]) for l in lire_lignes()}, 0, {}
+    print(f"{len(evenements)} événements, {len(profils)} profils, date du jour figée au {JOUR_TEST}\n")
 
-    lignes, violations = [], 0
-    print(f"{len(evenements)} événements, {len(profils)} profils, date du jour {aujourd_hui}\n")
-
-    for nom, donnees in profils.items():
-        profil = Profil(**{k: v for k, v in donnees.items() if k != "description"})
-        debut = time.perf_counter()
-        resultat = recommander(profil, evenements, aujourd_hui)
-        duree_ms = (time.perf_counter() - debut) * 1000
-
-        print(f"■ {nom} — {donnees['description']}")
+    for nom, resultat, fautes, duree in classer_profils(evenements, embedder, JOUR_TEST):
+        violations += fautes
+        print(f"■ {nom} — {profils[nom]['description']}")
         if resultat.relaxed_constraints:
             print(f"  contraintes relâchées : {resultat.relaxed_constraints}")
-        for r in resultat.recommendations:
+        avis = [juges.get((nom, r.title)) for r in resultat.recommendations]
+        for r, a in zip(resultat.recommendations, avis):
             e = par_id[r.event_id]
-            # Contrôle automatique : la recommandation respecte-t-elle les contraintes non relâchées ?
-            if not respecte(e, profil, aujourd_hui, set(resultat.relaxed_constraints)):
-                violations += 1
-            assert r.reasons and not any("%" in x.texte for x in r.reasons)
             raisons = " | ".join(x.texte for x in r.reasons)
             lieu = f"{e.city or ''} {e.country_code or ''}".strip() or "en ligne"
-            print(f"  {r.rank}. {e.title} ({e.start_date}, {lieu})\n     -> {raisons}")
-            lignes.append({"profil": nom, "rang": r.rank, "titre": e.title,
-                           "dates": f"{e.start_date} -> {e.end_date}", "lieu": lieu,
-                           "format": e.event_format, "themes": ", ".join(THEMES[t] for t in e.themes),
-                           "raisons": raisons, "pertinent": ""})
-        print(f"  temps de calcul : {duree_ms:.1f} ms\n")
+            print(f"  {r.rank}. [{'à juger' if a is None else a}] {r.title} ({e.start_date}, {lieu})\n     -> {raisons}\n     => {r.actions[0].label}")
+            if (nom, r.title) not in connues:
+                lignes.append({"profil": nom, "rang": r.rank, "titre": r.title, "dates": f"{e.start_date} -> {e.end_date}", "lieu": lieu,
+                               "format": e.event_format, "themes": ", ".join(THEMES[t] for t in e.themes), "raisons": raisons, "pertinent": ""})
+        precisions[nom] = None if None in avis or not avis else sum(avis) / len(avis)
+        print(f"  temps de calcul (similarité comprise) : {duree * 1000:.0f} ms\n")
 
     print(f"Violations de contraintes : {violations} (seuil : 0)")
-
-    if JUGEMENTS.exists():
-        with JUGEMENTS.open(encoding="utf-8-sig") as f:
-            notes = [l for l in csv.DictReader(f, delimiter=";") if l["pertinent"].strip() in ("0", "1")]
-        if notes:
-            precisions = {}
-            for l in notes:
-                precisions.setdefault(l["profil"], []).append(int(l["pertinent"]))
-            for nom, v in precisions.items():
-                print(f"Précision@5 {nom} : {sum(v) / len(v):.2f}")
-            moyenne = sum(sum(v) / len(v) for v in precisions.values()) / len(precisions)
-            print(f"Précision@5 moyenne : {moyenne:.2f} (seuil MVP : 0,6)")
-            return
-    with JUGEMENTS.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLONNES, delimiter=";")
-        w.writeheader()
-        w.writerows(lignes)
-    print(f"\nÀ juger : {JUGEMENTS.relative_to(RACINE)} (mettre 1 ou 0 dans la colonne « pertinent »)")
+    for nom, p in precisions.items():
+        print(f"Précision@5 {nom} : {'non mesurée, il reste des lignes à juger' if p is None else f'{p:.2f}'}")
+    if len(lignes) > len(connues):
+        with JUGEMENTS.open("w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=COLONNES, delimiter=";")
+            w.writeheader()
+            w.writerows(lignes)
+        print(f"\n{len(lignes) - len(connues)} ligne(s) à juger ajoutée(s) dans {JUGEMENTS.relative_to(RACINE)}")
 
 
 if __name__ == "__main__":

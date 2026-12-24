@@ -89,7 +89,9 @@ def cibles(question: str, evenements: list[Evenement]) -> list[Evenement]:
     """Les événements nommés dans la question. Le titre doit y être en entier, et être assez distinctif."""
     q = f" {titre_normalise(question)} "
     nommes = [(titre_normalise(e.title), e) for e in evenements]
-    nommes = [(t, e) for t, e in nommes if f" {t} " in q and (len(t.split()) >= 2 or len(t) >= 4)
+    # Un sigle court (« JAX ») doit être écrit tel quel : « jax » ou « go » en minuscules ne désignent rien de sûr.
+    nommes = [(t, e) for t, e in nommes if f" {t} " in q
+              and (len(t.split()) >= 2 or len(t) >= 4 or re.search(rf"(?<!\w){re.escape(e.title)}(?!\w)", question))
               and t not in ("artificial intelligence", "conference", "data", "cloud")]
     plus_longs = [(t, e) for t, e in nommes if not any(t != autre and f" {t} " in f" {autre} " for autre, _ in nommes)]
     annees = set(re.findall(r"\b20\d\d\b", question))

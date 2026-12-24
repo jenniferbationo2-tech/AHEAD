@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from ahead.contrats import Filtres
 from ahead.qualification.dates import trouver_dates
-from ahead.referentiels import MOTIFS_THEMES, PAYS_PAR_NOM, VILLES, pays_dans, sans_accents, villes_dans
+from ahead.referentiels import MOTIFS_THEMES, PAYS_PAR_NOM, VILLES, ecritures_ville, pays_dans, sans_accents, villes_dans
 from ahead.texte import MOIS_FR, mots
 
 _CONTINENTS = {
@@ -108,7 +108,7 @@ def comprendre(question: str, aujourd_hui: date) -> QuestionComprise:
     titre = question.title()
     villes = {VILLES[c][0]: c for c, _, _ in villes_dans(titre)}
     pays = {PAYS_PAR_NOM[c]: c for c, _, _ in pays_dans(titre)} if not villes else {}
-    f["city"] = _toutes_les_ecritures(villes.values())
+    f["city"] = sorted({e for c in villes.values() for e in ecritures_ville(c)})
     f["country_code"] = list(pays)
     for cle in [*villes.values(), *(c for c, _, _ in pays_dans(titre))]:
         plat = re.sub(rf"\b{re.escape(cle)}\b", " ", plat)
@@ -128,15 +128,3 @@ def comprendre(question: str, aujourd_hui: date) -> QuestionComprise:
     plat = INTENTION.sub(" ", plat)
     reste = [m for m in dict.fromkeys(mots(plat)) if m not in _VIDES and len(m) > 1 and not m.isdigit()]
     return QuestionComprise(Filtres(**f), reste, intention)
-
-
-def _toutes_les_ecritures(cles) -> list[str]:
-    """« Londres » doit aussi trouver « London » : mêmes pays et fuseau ne suffisent pas, d'où cette petite table."""
-    groupes = [{"londres", "london"}, {"bruxelles", "brussels"}, {"geneve", "geneva"}, {"barcelone", "barcelona"},
-               {"lisbonne", "lisbon"}, {"copenhague", "copenhagen"}, {"varsovie", "warsaw"}, {"pekin", "beijing"},
-               {"le caire", "cairo"}, {"le cap", "cape town"}, {"alger", "algiers"}, {"bangalore", "bengaluru"},
-               {"singapour", "singapore"}, {"riyad", "riyadh"}, {"new york", "new york city"}, {"delhi", "new delhi"}]
-    resultat = set()
-    for c in cles:
-        resultat |= next((g for g in groupes if c in g), {c})
-    return sorted(resultat)

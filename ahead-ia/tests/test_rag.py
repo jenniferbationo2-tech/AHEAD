@@ -224,3 +224,9 @@ def test_synchro_par_le_backend_de_luc():
     r = indexer(source.modifies_depuis(datetime(2026, 11, 8, 9, tzinfo=timezone.utc)), i, FauxEmbedder())
     assert r.indexed == 5 and len(recues) == 2
     assert recues[0].headers["X-Internal-Key"] == "secret" and recues[0].url.params["updated_since"] == "2026-11-08T09:00:00Z"
+
+
+def test_masque_les_coordonnees_mais_pas_les_dates():
+    from ahead.rag.document import sans_coordonnees
+    assert sans_coordonnees("du 2027-03-16 2027-03-17, 16 17 18 mars 2027 12 000 places") == "du 2027-03-16 2027-03-17, 16 17 18 mars 2027 12 000 places"
+    assert "6 12" not in sans_coordonnees("Tél. 06 12 34 56 78 ou +221 77 123 45 67") and "77" not in sans_coordonnees("+221 77 123 45 67")

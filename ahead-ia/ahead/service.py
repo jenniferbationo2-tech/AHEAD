@@ -129,8 +129,9 @@ def creer_app(moteurs: Moteurs | None = None) -> FastAPI:
 
     @app.post("/v1/recommend")
     def recommend(demande: c.DemandeRecommandation, moteurs: Moteurs = Depends(autorise)) -> c.ReponseRecommandation:
-        evenements = demande.events if demande.events is not None else moteurs.index.evenements()
-        return repondre_c6(demande, evenements, moteurs.aujourd_hui(), moteurs.embedder)
+        if demande.events is not None:     # événements fournis : à vectoriser, donc plus lent
+            return repondre_c6(demande, demande.events, moteurs.aujourd_hui(), moteurs.embedder)
+        return repondre_c6(demande, moteurs.index.evenements(), moteurs.aujourd_hui(), moteurs.embedder, moteurs.index.vecteurs())
 
     return app
 

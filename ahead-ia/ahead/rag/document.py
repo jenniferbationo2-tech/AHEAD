@@ -17,7 +17,8 @@ LIBELLES_PUBLIC = {"investors": "investisseurs", "executives": "dirigeants", "re
                    "general_public": "grand public"}
 LIBELLES_STATUT = {"scheduled": "prévu", "confirmed": "confirmé", "postponed": "reporté", "cancelled": "annulé",
                    "completed": "terminé"}
-_COORDONNEES = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<![\w-])\+?\d(?:[ .()-]?\d){8,14}(?![\w-])")
+# Un téléphone commence par + ou 0 : « 2027-03-16 2027-03-17 » n'en est pas un.
+_COORDONNEES = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<![\w.:/-])(?:\+\d{1,3}|0)(?:[ .()-]{0,2}\d){8,12}(?![\w-])")
 
 
 def sans_coordonnees(texte: str | None) -> str:

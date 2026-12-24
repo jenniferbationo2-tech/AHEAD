@@ -11,10 +11,14 @@ LARGEUR = 20   # candidats pris dans chaque liste avant fusion
 K_RRF = 60     # constante usuelle de la méthode
 
 
-def hybride(requete: str, filtres: Filtres, index: IndexVectoriel, embedder: Embedder, k: int) -> list[tuple[str, float]]:
-    """Un document bien classé dans les DEUX listes passe devant un document premier dans une seule."""
-    listes = [index.par_vecteur(embedder.encoder([requete], "query")[0], filtres, max(LARGEUR, k)),
-              index.par_mots(requete, filtres, max(LARGEUR, k))]
+def hybride(requete: str, filtres: Filtres, index: IndexVectoriel, embedder: Embedder, k: int,
+            themes: list[str] = ()) -> list[tuple[str, float]]:
+    """Un document bien classé dans PLUSIEURS listes passe devant un document premier dans une seule.
+    `themes` : thèmes reconnus dans la requête ; ils forment une troisième liste, ils ne cachent rien."""
+    vecteur = embedder.encoder([requete], "query")[0]
+    listes = [index.par_vecteur(vecteur, filtres, max(LARGEUR, k)), index.par_mots(requete, filtres, max(LARGEUR, k))]
+    if themes and not filtres.themes:
+        listes.append(index.par_vecteur(vecteur, filtres.model_copy(update={"themes": list(themes)}), max(LARGEUR, k)))
     notes: dict[str, float] = {}
     for liste in listes:
         for rang, (chunk, _) in enumerate(liste):
@@ -45,8 +49,8 @@ def passage(doc: RagDocument) -> str:
 
 def rechercher(demande: DemandeRecherche, index: IndexVectoriel, embedder: Embedder, aujourd_hui: date) -> ReponseRecherche:
     filtres = completer_filtres(demande.filters, demande.query, aujourd_hui)
-    resultats = []
-    for chunk, note in hybride(demande.query, filtres, index, embedder, demande.top_k):
+    resultats, themes = [], comprendre(demande.query, aujourd_hui).filtres.themes
+    for chunk, note in hybride(demande.query, filtres, index, embedder, demande.top_k, themes):
         doc, _ = index.lire(chunk)
         resultats.append(ResultatRecherche(
             event_id=doc.event_id, score=round(note, 5), chunk_type=doc.chunk_type, title=doc.metadata.title,
