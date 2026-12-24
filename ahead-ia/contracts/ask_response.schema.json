@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_review",
+            "rejected"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "source_urls": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "fields": {
+          "default": [],
+          "description": "Champs C3 utilisés dans la réponse",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "event_id",
+        "title",
+        "official_url",
+        "verification_status"
+      ],
+      "title": "Citation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "title": "Answer",
+      "type": "string"
+    },
+    "citations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "unverified_cited": {
+      "default": [],
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Unverified Cited",
+      "type": "array"
+    },
+    "found": {
+      "title": "Found",
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "llm",
+        "extractive",
+        "refusal"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "model": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Model",
+      "type": "object"
+    },
+    "latency_ms": {
+      "title": "Latency Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "answer",
+    "found",
+    "mode",
+    "model",
+    "latency_ms"
+  ],
+  "title": "ReponseQuestion",
+  "type": "object"
+}

@@ -74,6 +74,7 @@ OrgType = Literal[tuple(ORG_TYPE)]
 AccessMethod = Literal[tuple(ACCESS_METHOD)]
 Continent = Literal[tuple(CONTINENT)]
 VerificationStatus = Literal[tuple(VERIFICATION_STATUS)]
+PublicationStatus = Literal[tuple(PUBLICATION_STATUS)]
 
 CONTINENT_LIBELLES = {
     "africa": "Afrique", "asia": "Asie", "europe": "Europe",

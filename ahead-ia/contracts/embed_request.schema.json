@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "texts": {
+      "items": {
+        "maxLength": 20000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Texts",
+      "type": "array"
+    },
+    "kind": {
+      "default": "passage",
+      "enum": [
+        "query",
+        "passage"
+      ],
+      "title": "Kind",
+      "type": "string"
+    }
+  },
+  "required": [
+    "texts"
+  ],
+  "title": "DemandeEmbed",
+  "type": "object"
+}

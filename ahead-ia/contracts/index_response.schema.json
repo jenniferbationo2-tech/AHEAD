@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "received": {
+      "title": "Received",
+      "type": "integer"
+    },
+    "indexed": {
+      "title": "Indexed",
+      "type": "integer"
+    },
+    "unchanged": {
+      "title": "Unchanged",
+      "type": "integer"
+    },
+    "deleted": {
+      "title": "Deleted",
+      "type": "integer"
+    },
+    "rejected": {
+      "default": [],
+      "description": "Événements refusés : {event_id, reason}",
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Rejected",
+      "type": "array"
+    },
+    "chunks_total": {
+      "title": "Chunks Total",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "received",
+    "indexed",
+    "unchanged",
+    "deleted",
+    "chunks_total"
+  ],
+  "title": "ReponseIndex",
+  "type": "object"
+}

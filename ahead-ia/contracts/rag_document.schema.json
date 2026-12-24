@@ -1,0 +1,352 @@
+{
+  "$defs": {
+    "RagMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Date"
+        },
+        "date_precision": {
+          "enum": [
+            "day",
+            "month",
+            "quarter",
+            "year",
+            "unknown"
+          ],
+          "title": "Date Precision",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country Code"
+        },
+        "continent": {
+          "anyOf": [
+            {
+              "enum": [
+                "africa",
+                "asia",
+                "europe",
+                "north_america",
+                "south_america",
+                "oceania",
+                "middle_east",
+                "online"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Continent"
+        },
+        "event_type": {
+          "enum": [
+            "conference",
+            "trade_show",
+            "summit",
+            "forum",
+            "scientific",
+            "other"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "event_format": {
+          "enum": [
+            "in_person",
+            "online",
+            "hybrid"
+          ],
+          "title": "Event Format",
+          "type": "string"
+        },
+        "themes": {
+          "items": {
+            "enum": [
+              "ai_ml",
+              "data",
+              "cloud_infra",
+              "cybersecurity",
+              "semiconductors",
+              "telecom",
+              "robotics",
+              "quantum",
+              "industry_40",
+              "edtech",
+              "space",
+              "energy_climate",
+              "health_biotech",
+              "fintech_blockchain",
+              "mobility",
+              "defense_geopolitics",
+              "digital_policy",
+              "venture_capital",
+              "startups",
+              "agritech"
+            ],
+            "type": "string"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_review",
+            "rejected"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "event_status": {
+          "enum": [
+            "scheduled",
+            "confirmed",
+            "postponed",
+            "cancelled",
+            "completed"
+          ],
+          "title": "Event Status",
+          "type": "string"
+        },
+        "is_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Free"
+        },
+        "access_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "open",
+                "registration",
+                "paid",
+                "invitation_only",
+                "members_only"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Type"
+        },
+        "languages": {
+          "default": [],
+          "items": {
+            "description": "ISO 639-1",
+            "pattern": "^[a-z]{2}$",
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "source_urls": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "title",
+        "start_date",
+        "date_precision",
+        "event_type",
+        "event_format",
+        "themes",
+        "verification_status",
+        "event_status",
+        "official_url"
+      ],
+      "title": "RagMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "chunk_id": {
+      "title": "Chunk Id",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "chunk_type": {
+      "default": "card",
+      "enum": [
+        "card",
+        "agenda",
+        "speakers"
+      ],
+      "title": "Chunk Type",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "text_hash": {
+      "title": "Text Hash",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/RagMetadata"
+    },
+    "embedding_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Embedding Model"
+    },
+    "embedding_dim": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Embedding Dim"
+    },
+    "embedding": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Embedding"
+    },
+    "indexed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Indexed At"
+    }
+  },
+  "required": [
+    "chunk_id",
+    "event_id",
+    "text",
+    "text_hash",
+    "metadata"
+  ],
+  "title": "RagDocument",
+  "type": "object"
+}

@@ -1,0 +1,715 @@
+{
+  "$defs": {
+    "Evenement": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "acronym": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Acronym"
+        },
+        "edition_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition Year"
+        },
+        "series_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Series Id"
+        },
+        "event_type": {
+          "enum": [
+            "conference",
+            "trade_show",
+            "summit",
+            "forum",
+            "scientific",
+            "other"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "event_format": {
+          "enum": [
+            "in_person",
+            "online",
+            "hybrid"
+          ],
+          "title": "Event Format",
+          "type": "string"
+        },
+        "short_description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Short Description"
+        },
+        "why_important": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why Important"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Date"
+        },
+        "date_precision": {
+          "default": "day",
+          "enum": [
+            "day",
+            "month",
+            "quarter",
+            "year",
+            "unknown"
+          ],
+          "title": "Date Precision",
+          "type": "string"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timezone"
+        },
+        "venue_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Venue Name"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country Code"
+        },
+        "continent": {
+          "anyOf": [
+            {
+              "enum": [
+                "africa",
+                "asia",
+                "europe",
+                "north_america",
+                "south_america",
+                "oceania",
+                "middle_east",
+                "online"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Continent"
+        },
+        "organizers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Organizer"
+          },
+          "title": "Organizers",
+          "type": "array"
+        },
+        "themes": {
+          "items": {
+            "enum": [
+              "ai_ml",
+              "data",
+              "cloud_infra",
+              "cybersecurity",
+              "semiconductors",
+              "telecom",
+              "robotics",
+              "quantum",
+              "industry_40",
+              "edtech",
+              "space",
+              "energy_climate",
+              "health_biotech",
+              "fintech_blockchain",
+              "mobility",
+              "defense_geopolitics",
+              "digital_policy",
+              "venture_capital",
+              "startups",
+              "agritech"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Themes",
+          "type": "array"
+        },
+        "keywords": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "audience": {
+          "default": [],
+          "items": {
+            "enum": [
+              "investors",
+              "executives",
+              "researchers",
+              "developers",
+              "policy_makers",
+              "startups",
+              "general_public"
+            ],
+            "type": "string"
+          },
+          "title": "Audience",
+          "type": "array"
+        },
+        "speakers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IntervenantPublie"
+          },
+          "title": "Speakers",
+          "type": "array"
+        },
+        "languages": {
+          "default": [],
+          "items": {
+            "description": "ISO 639-1",
+            "pattern": "^[a-z]{2}$",
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "access_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "open",
+                "registration",
+                "paid",
+                "invitation_only",
+                "members_only"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Type"
+        },
+        "is_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Free"
+        },
+        "price_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Min"
+        },
+        "price_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Max"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "description": "ISO 4217",
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "registration_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Registration Url"
+        },
+        "cfp_deadline": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cfp Deadline"
+        },
+        "registration_deadline": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Registration Deadline"
+        },
+        "early_bird_deadline": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Early Bird Deadline"
+        },
+        "event_status": {
+          "default": "scheduled",
+          "enum": [
+            "scheduled",
+            "confirmed",
+            "postponed",
+            "cancelled",
+            "completed"
+          ],
+          "title": "Event Status",
+          "type": "string"
+        },
+        "verification_status": {
+          "default": "unverified",
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_review",
+            "rejected"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "publication_status": {
+          "default": "published",
+          "enum": [
+            "draft",
+            "published",
+            "archived"
+          ],
+          "title": "Publication Status",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "missing_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "validated_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validated By"
+        },
+        "validated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validated At"
+        },
+        "last_checked_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Checked At"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "event_id",
+        "title",
+        "event_type",
+        "event_format",
+        "start_date",
+        "themes",
+        "official_url",
+        "sources"
+      ],
+      "title": "Evenement",
+      "type": "object"
+    },
+    "IntervenantPublie": {
+      "additionalProperties": false,
+      "description": "Intervenant tel que publié. Sans source_url, il n'entre jamais dans le RAG (RGPD).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Organization"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "IntervenantPublie",
+      "type": "object"
+    },
+    "Organizer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "org_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "company",
+                "institution",
+                "government",
+                "university",
+                "ngo",
+                "association",
+                "media",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Org Type"
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country Code"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Organizer",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "url",
+        "observed_at",
+        "kind"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Soit un lot d'événements C3, soit une date : le service va alors les chercher chez Luc.",
+  "properties": {
+    "events": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Evenement"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Events"
+    },
+    "updated_since": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Updated Since"
+    }
+  },
+  "title": "DemandeIndex",
+  "type": "object"
+}

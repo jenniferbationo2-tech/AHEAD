@@ -3,6 +3,9 @@ Contrats de données du pôle IA (Annexe B du cahier des charges).
 
 - C1 `RawAnnouncement` : l'annonce brute que nous recevons d'Élie (entrée de la chaîne).
 - C2 `EventCandidate`  : la fiche candidate que nous livrons à Luc (sortie de la chaîne).
+- C3 `Evenement`       : l'événement publié par Luc (entrée du RAG et de la recommandation).
+- C4 `RagDocument`     : le document indexé, et les requêtes du service (/v1/embed, /search, /ask).
+- C6 `DemandeRecommandation` / `ReponseRecommandation` : profil -> recommandations expliquées.
 
 Ces classes sont la source unique. Les schémas JSON partagés avec les autres pôles
 (contracts/*.schema.json) en sont générés par :
@@ -18,7 +21,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 from ahead.enums import (AccessMethod, AccessType, Audience, Continent, DatePrecision, EventFormat,
-                         EventStatus, EventType, OrgType, Theme, VerificationStatus)
+                         EventStatus, EventType, OrgType, PublicationStatus, Theme,
+                         VerificationStatus)
 
 SCHEMA_VERSION = "1.0.0"
 
@@ -245,9 +249,8 @@ CHAMPS_LIEU = ["city", "country_code"]  # non obligatoires si event_format = onl
 
 
 # ════════════════════════════════════════════════════════════════════
-# C3 (sous-ensemble) — l'événement publié, tel que le lit la recommandation
-# Le contrat complet appartient à Luc (Annexe B §5). On ne garde ici que les
-# champs dont le moteur de pertinence a besoin.
+# C3 — l'événement publié (Annexe B §5). Le contrat appartient à Luc : nous le
+# LISONS (recommandation, RAG). Les champs facultatifs suivent l'exemple §5.1.
 # ════════════════════════════════════════════════════════════════════
 
 class Source(Strict):
@@ -257,23 +260,251 @@ class Source(Strict):
     kind: str
 
 
+class IntervenantPublie(Strict):
+    """Intervenant tel que publié. Sans source_url, il n'entre jamais dans le RAG (RGPD)."""
+    name: str
+    title: str | None = None
+    organization: str | None = None
+    source_url: str | None = None
+
+
 class Evenement(Strict):
     schema_version: str = SCHEMA_VERSION
     event_id: UUID
     title: str
+    acronym: str | None = None
+    edition_year: int | None = None
+    series_id: UUID | None = None
     event_type: EventType
     event_format: EventFormat
+    short_description: str | None = None
+    why_important: str | None = None
     start_date: date
     end_date: date | None = None
     date_precision: DatePrecision = "day"
+    timezone: str | None = None
+    venue_name: str | None = None
     city: str | None = None
     country_code: CodePays | None = None
     continent: Continent | None = None
+    organizers: list[Organizer] = []
     themes: list[Theme] = Field(min_length=1, max_length=3)
+    keywords: list[str] = []
+    audience: list[Audience] = []
+    speakers: list[IntervenantPublie] = []
     languages: list[CodeLangue] = []
+    access_type: AccessType | None = None
+    is_free: bool | None = None
+    price_min: float | None = None
+    price_max: float | None = None
+    currency: CodeDevise | None = None
     official_url: str
+    registration_url: str | None = None
     cfp_deadline: date | None = None
     registration_deadline: date | None = None
+    early_bird_deadline: date | None = None
     event_status: EventStatus = "scheduled"
     verification_status: VerificationStatus = "unverified"
+    publication_status: PublicationStatus = "published"
     sources: list[Source] = Field(min_length=1)
+    missing_fields: list[str] = []
+    validated_by: str | None = None
+    validated_at: datetime | None = None
+    last_checked_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+# ════════════════════════════════════════════════════════════════════
+# C4 — le document RAG (Annexe A §7.6) et les routes du service (Annexe A §8)
+# ════════════════════════════════════════════════════════════════════
+
+class RagMetadata(Strict):
+    title: str
+    start_date: date
+    end_date: date | None = None
+    date_precision: DatePrecision
+    city: str | None = None
+    country_code: CodePays | None = None
+    continent: Continent | None = None
+    event_type: EventType
+    event_format: EventFormat
+    themes: list[Theme]
+    verification_status: VerificationStatus
+    event_status: EventStatus
+    is_free: bool | None = None
+    access_type: AccessType | None = None
+    languages: list[CodeLangue] = []
+    official_url: str
+    source_urls: list[str] = []
+    observed_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class RagDocument(Strict):
+    schema_version: str = SCHEMA_VERSION
+    chunk_id: str
+    event_id: UUID
+    chunk_type: Literal["card", "agenda", "speakers"] = "card"
+    text: str
+    text_hash: str
+    metadata: RagMetadata
+    embedding_model: str | None = None
+    embedding_dim: int | None = None
+    embedding: list[float] | None = None
+    indexed_at: datetime | None = None
+
+
+class DemandeEmbed(Strict):
+    texts: list[Annotated[str, Field(min_length=1, max_length=20000)]] = Field(min_length=1, max_length=256)
+    kind: Literal["query", "passage"] = "passage"
+
+
+class ReponseEmbed(Strict):
+    model: str
+    dim: int
+    vectors: list[list[float]]
+
+
+class DemandeIndex(Strict):
+    """Soit un lot d'événements C3, soit une date : le service va alors les chercher chez Luc."""
+    events: list[Evenement] | None = None
+    updated_since: datetime | None = None
+
+    @model_validator(mode="after")
+    def exactement_un(self):
+        if (self.events is None) == (self.updated_since is None):
+            raise ValueError("fournir events OU updated_since (exactement un des deux)")
+        return self
+
+
+class ReponseIndex(Strict):
+    received: int
+    indexed: int
+    unchanged: int
+    deleted: int
+    rejected: list[dict[str, str]] = Field([], description="Événements refusés : {event_id, reason}")
+    chunks_total: int
+
+
+class Filtres(Strict):
+    date_from: date | None = None
+    date_to: date | None = None
+    continent: list[Continent] = []
+    country_code: list[CodePays] = []
+    city: list[str] = []
+    themes: list[Theme] = []
+    event_type: list[EventType] = []
+    event_format: list[EventFormat] = []
+    is_free: bool | None = None
+    verification_status: list[VerificationStatus] = []
+
+
+class DemandeRecherche(Strict):
+    query: str = Field(min_length=1, max_length=500)
+    filters: Filtres = Filtres()
+    top_k: int = Field(10, ge=1, le=50)
+
+
+class Citation(Strict):
+    event_id: UUID
+    title: str
+    official_url: str
+    verification_status: VerificationStatus
+    source_urls: list[str] = []
+    observed_at: datetime | None = None
+    fields: list[str] = Field([], description="Champs C3 utilisés dans la réponse")
+
+
+class ResultatRecherche(Strict):
+    event_id: UUID
+    score: float = Field(description="Tri interne uniquement : ne jamais afficher")
+    chunk_type: str
+    title: str
+    start_date: date
+    verification_status: VerificationStatus
+    passage: str
+    citation: Citation
+
+
+class ReponseRecherche(Strict):
+    results: list[ResultatRecherche]
+    applied_filters: dict[str, Any]
+    model: str
+
+
+class ContexteUtilisateur(Strict):
+    themes: list[Theme] = []
+    country_code: CodePays | None = None
+
+
+class DemandeQuestion(Strict):
+    question: str = Field(min_length=1, max_length=500)
+    user_context: ContexteUtilisateur | None = None
+    language: Literal["fr", "en"] = "fr"
+
+
+class ReponseQuestion(Strict):
+    answer: str
+    citations: list[Citation] = []
+    unverified_cited: list[UUID] = []
+    found: bool
+    mode: Literal["llm", "extractive", "refusal"]
+    warnings: list[str] = []
+    model: dict[str, str | None]
+    latency_ms: int
+
+
+# ════════════════════════════════════════════════════════════════════
+# C6 — Profil -> recommandations (Annexe B §8)
+# ════════════════════════════════════════════════════════════════════
+
+class Lieux(Strict):
+    continents: list[Continent] = []
+    countries: list[CodePays] = []
+    cities: list[str] = []
+
+
+class ProfilC6(Strict):
+    themes: list[Theme] = []
+    locations: Lieux = Lieux()
+    event_types: list[EventType] = []
+    formats: list[EventFormat] = []
+
+
+class DemandeRecommandation(Strict):
+    schema_version: str = SCHEMA_VERSION
+    profile: ProfilC6 = ProfilC6()
+    exclude_event_ids: list[UUID] = []
+    date_from: date | None = None
+    limit: int = Field(10, ge=1, le=50)
+    language: Literal["fr"] = "fr"
+    events: list[Evenement] | None = Field(
+        None, description="Facultatif : sinon, les événements déjà synchronisés (C4) sont utilisés")
+
+
+class RaisonC6(Strict):
+    code: Literal["theme_match", "location_match", "type_match", "format_match", "deadline_soon",
+                  "date_soon", "online_access", "upcoming"]
+    label: str = Field(min_length=1)
+
+
+class ActionC6(Strict):
+    """Quoi faire maintenant. deadline est toujours une date présente dans la fiche."""
+    code: Literal["register", "submit_talk", "prepare"]
+    label: str = Field(min_length=1)
+    deadline: date | None = None
+
+
+class RecommandationC6(Strict):
+    event_id: UUID
+    rank: int = Field(ge=1)
+    reasons: list[RaisonC6] = Field(min_length=1)
+    actions: list[ActionC6] = Field(min_length=1)
+
+
+class ReponseRecommandation(Strict):
+    schema_version: str = SCHEMA_VERSION
+    model_version: str
+    items: list[RecommandationC6]
+    relaxed_constraints: list[Literal["location", "format", "type", "themes"]] = []

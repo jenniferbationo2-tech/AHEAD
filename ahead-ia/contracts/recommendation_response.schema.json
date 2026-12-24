@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "ActionC6": {
+      "additionalProperties": false,
+      "description": "Quoi faire maintenant. deadline est toujours une date présente dans la fiche.",
+      "properties": {
+        "code": {
+          "enum": [
+            "register",
+            "submit_talk",
+            "prepare"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline"
+        }
+      },
+      "required": [
+        "code",
+        "label"
+      ],
+      "title": "ActionC6",
+      "type": "object"
+    },
+    "RaisonC6": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "theme_match",
+            "location_match",
+            "type_match",
+            "format_match",
+            "deadline_soon",
+            "date_soon",
+            "online_access",
+            "upcoming"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "label"
+      ],
+      "title": "RaisonC6",
+      "type": "object"
+    },
+    "RecommandationC6": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/RaisonC6"
+          },
+          "minItems": 1,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionC6"
+          },
+          "minItems": 1,
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "event_id",
+        "rank",
+        "reasons",
+        "actions"
+      ],
+      "title": "RecommandationC6",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/RecommandationC6"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "relaxed_constraints": {
+      "default": [],
+      "items": {
+        "enum": [
+          "location",
+          "format",
+          "type",
+          "themes"
+        ],
+        "type": "string"
+      },
+      "title": "Relaxed Constraints",
+      "type": "array"
+    }
+  },
+  "required": [
+    "model_version",
+    "items"
+  ],
+  "title": "ReponseRecommandation",
+  "type": "object"
+}

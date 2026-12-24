@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_review",
+            "rejected"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "source_urls": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "fields": {
+          "default": [],
+          "description": "Champs C3 utilisés dans la réponse",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "event_id",
+        "title",
+        "official_url",
+        "verification_status"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ResultatRecherche": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "score": {
+          "description": "Tri interne uniquement : ne jamais afficher",
+          "title": "Score",
+          "type": "number"
+        },
+        "chunk_type": {
+          "title": "Chunk Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_review",
+            "rejected"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "passage": {
+          "title": "Passage",
+          "type": "string"
+        },
+        "citation": {
+          "$ref": "#/$defs/Citation"
+        }
+      },
+      "required": [
+        "event_id",
+        "score",
+        "chunk_type",
+        "title",
+        "start_date",
+        "verification_status",
+        "passage",
+        "citation"
+      ],
+      "title": "ResultatRecherche",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "results": {
+      "items": {
+        "$ref": "#/$defs/ResultatRecherche"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "applied_filters": {
+      "additionalProperties": true,
+      "title": "Applied Filters",
+      "type": "object"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "results",
+    "applied_filters",
+    "model"
+  ],
+  "title": "ReponseRecherche",
+  "type": "object"
+}

@@ -1,0 +1,194 @@
+{
+  "$defs": {
+    "Filtres": {
+      "additionalProperties": false,
+      "properties": {
+        "date_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date From"
+        },
+        "date_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date To"
+        },
+        "continent": {
+          "default": [],
+          "items": {
+            "enum": [
+              "africa",
+              "asia",
+              "europe",
+              "north_america",
+              "south_america",
+              "oceania",
+              "middle_east",
+              "online"
+            ],
+            "type": "string"
+          },
+          "title": "Continent",
+          "type": "array"
+        },
+        "country_code": {
+          "default": [],
+          "items": {
+            "description": "ISO 3166-1 alpha-2",
+            "pattern": "^[A-Z]{2}$",
+            "type": "string"
+          },
+          "title": "Country Code",
+          "type": "array"
+        },
+        "city": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "City",
+          "type": "array"
+        },
+        "themes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "ai_ml",
+              "data",
+              "cloud_infra",
+              "cybersecurity",
+              "semiconductors",
+              "telecom",
+              "robotics",
+              "quantum",
+              "industry_40",
+              "edtech",
+              "space",
+              "energy_climate",
+              "health_biotech",
+              "fintech_blockchain",
+              "mobility",
+              "defense_geopolitics",
+              "digital_policy",
+              "venture_capital",
+              "startups",
+              "agritech"
+            ],
+            "type": "string"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "event_type": {
+          "default": [],
+          "items": {
+            "enum": [
+              "conference",
+              "trade_show",
+              "summit",
+              "forum",
+              "scientific",
+              "other"
+            ],
+            "type": "string"
+          },
+          "title": "Event Type",
+          "type": "array"
+        },
+        "event_format": {
+          "default": [],
+          "items": {
+            "enum": [
+              "in_person",
+              "online",
+              "hybrid"
+            ],
+            "type": "string"
+          },
+          "title": "Event Format",
+          "type": "array"
+        },
+        "is_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Free"
+        },
+        "verification_status": {
+          "default": [],
+          "items": {
+            "enum": [
+              "verified",
+              "unverified",
+              "needs_review",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "title": "Verification Status",
+          "type": "array"
+        }
+      },
+      "title": "Filtres",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "filters": {
+      "$ref": "#/$defs/Filtres",
+      "default": {
+        "date_from": null,
+        "date_to": null,
+        "continent": [],
+        "country_code": [],
+        "city": [],
+        "themes": [],
+        "event_type": [],
+        "event_format": [],
+        "is_free": null,
+        "verification_status": []
+      }
+    },
+    "top_k": {
+      "default": 10,
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Top K",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "DemandeRecherche",
+  "type": "object"
+}

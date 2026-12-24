@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "ContexteUtilisateur": {
+      "additionalProperties": false,
+      "properties": {
+        "themes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "ai_ml",
+              "data",
+              "cloud_infra",
+              "cybersecurity",
+              "semiconductors",
+              "telecom",
+              "robotics",
+              "quantum",
+              "industry_40",
+              "edtech",
+              "space",
+              "energy_climate",
+              "health_biotech",
+              "fintech_blockchain",
+              "mobility",
+              "defense_geopolitics",
+              "digital_policy",
+              "venture_capital",
+              "startups",
+              "agritech"
+            ],
+            "type": "string"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "description": "ISO 3166-1 alpha-2",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country Code"
+        }
+      },
+      "title": "ContexteUtilisateur",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "question": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "user_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContexteUtilisateur"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "language": {
+      "default": "fr",
+      "enum": [
+        "fr",
+        "en"
+      ],
+      "title": "Language",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question"
+  ],
+  "title": "DemandeQuestion",
+  "type": "object"
+}
