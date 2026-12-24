@@ -11,11 +11,12 @@ from ahead.llm import FauxLLM, LLMIndisponible
 from ahead.qualification.source import SourceAnnonce
 from outils.exporter_contrats import contenu_attendu
 
-SCHEMA_C2 = json.loads((RACINE / "contracts" / "event_candidate.schema.json").read_text(encoding="utf-8"))
+VALIDEUR_C2 = jsonschema.Draft202012Validator(json.loads((RACINE / "contracts" / "event_candidate.schema.json").read_text(encoding="utf-8")),
+                                             format_checker=jsonschema.FormatChecker())
 
 
 def valide(fiche):
-    jsonschema.validate(json.loads(fiche.model_dump_json()), SCHEMA_C2, format_checker=jsonschema.FormatChecker())
+    VALIDEUR_C2.validate(json.loads(fiche.model_dump_json()))
     return fiche
 
 
