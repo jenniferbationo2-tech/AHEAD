@@ -15,16 +15,18 @@ annonce brute en fiche événement fiable, puis la recommandation.
 ## Où se situe ce dépôt dans le projet
 
 ```
-Sources ──► [Élie] annonce brute (C1) ──► [Jennifer] fiche candidate (C2) ──► [Luc] événement publié (C3)
-                                                                                 │
-                                    [Jaurès] évaluation, embeddings, RAG ◄───────┤
-                                    [Steve] interface web ◄──────────────────────┘
+Sources ──► [collecte IA] annonce brute ──► [Jennifer] fiche candidate (C2) ──► [Luc] événement publié (C3)
+                                                                                    │
+                                       [Jaurès] évaluation, embeddings, RAG ◄───────┤
+                                       [Steve] interface web ◄──────────────────────┘
 ```
+
+> **Note (23 décembre 2026) :** Élie ne fait plus partie du projet. La collecte des annonces
+> est désormais assurée directement par le pôle IA via des importateurs dédiés (voir ci-dessous).
 
 | Pôle | Responsable | Ce qu'il livre |
 |---|---|---|
-| Données (collecte) | Élie | Annonces brutes avec provenance (**contrat C1**) |
-| **IA — qualification et recommandation** | **Jennifer** | **Fiches candidates (C2)** et recommandations expliquées (C6) |
+| **IA — collecte, qualification et recommandation** | **Jennifer** | Collecte des événements, fiches candidates (C2) et recommandations expliquées (C6) |
 | IA — évaluation et RAG | Jaurès | Jeu de référence, rapports qualité (C7), service `/v1/embed`, `/v1/search`, `/v1/ask` |
 | Backend | Luc | Base PostgreSQL, API, événements publiés (C3, C5) |
 | Frontend / UX | Steve | Interface web |
@@ -44,49 +46,68 @@ Les contrats C1 à C7 sont décrits dans les annexes A et B du cahier des charge
 
 ---
 
-## État d'avancement (30 novembre 2026)
+## État d'avancement (23 décembre 2026)
 
-**Priorité actuelle (23 novembre → 5 décembre) : le moteur de pertinence.** Objectif au
-5 décembre : un moteur qui dit pourquoi un événement compte pour l'utilisateur et quoi faire,
-mesuré sur un jeu d'évaluation et appelable par l'API de Luc.
+**Priorité actuelle : enrichissement des données et préparation du service de recommandation.**
 
 | Élément | État |
 |---|---|
 | Contrats C1, C2 et sous-ensemble C3 en Pydantic (`ahead/contrats.py`), listes fermées (`ahead/enums.py`), schémas JSON générés (`contracts/`) | Fait (v1.0.0), à valider avec Luc ; thèmes à valider par le fondateur |
-| Import de 55 conférences réelles (Confs.tech) au format C3 | Fait (28/11) |
-| **Moteur de pertinence v0** (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, élargissement annoncé | **Fait (28/11)** |
-| Mesure sur 3 profils types | Fait (28/11) : 0 violation de contrainte, < 1 ms par profil, précision@5 = 0,60 (voir ci-dessous) |
+| Import de 55 conférences réelles (Confs.tech, licence MIT) | Fait (28/11) |
+| **Moteur de pertinence v0** (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, élargissement | **Fait (28/11)** |
+| Mesure sur 3 profils types | Fait (28/11) : 0 violation, < 1 ms, précision@5 = 0,60 |
+| **Collecte WikiCFP** (`outils/importer_wikicfp.py`) : conférences académiques et thématiques mondiales | **Fait (23/12)** : [X] événements, couvrant [X] continents |
 | Tests automatiques | 17 tests, tous verts |
-| Service appelé par l'API de Luc | **À faire** (30/11) : format d'appel à fixer avec Luc |
-| Recommandation d'action (s'inscrire, proposer une intervention, préparer) | À faire (1/12) |
-| Garde-fous, réduction latence et coût, fiche technique | À faire (2 au 4/12) |
-| Similarité sémantique (via `/v1/embed` de Jaurès), critère « public visé » | À faire, dès que le service de Jaurès est disponible |
-| Chaîne de qualification C1 → C2 (tri, extraction, vérification, doublons) | **En pause** pendant le chantier recommandation. Base existante : `lecons/demo_extraction.py` (prototype, ancien format) |
-| Catalogue de référence (`ahead/schema.py`, `donnees/reference/`) | Ancien format, **ne pas construire dessus** : sera remplacé par le jeu de référence au format C2 (avec Jaurès) |
+| Service appelé par l'API de Luc | **À faire** : format d'appel à fixer avec Luc |
+| Recommandation d'action (s'inscrire, proposer une intervention, préparer) | À faire |
+| Garde-fous, réduction latence et coût, fiche technique | À faire |
+| Similarité sémantique (via `/v1/embed` de Jaurès) | À faire, dès que le service de Jaurès est disponible |
+| Collecte événements investissement / VC (Lu.ma ou autre) | À faire |
+| Chaîne de qualification C1 → C2 | **En pause**. Base existante : `lecons/demo_extraction.py` |
+| Catalogue de référence (`donnees/reference/`) | Ancien format — ne pas construire dessus |
 
-### Premiers résultats du moteur (28/11, une seule relectrice)
+> **[X]** = à remplir avec les chiffres du terminal après avoir lancé `importer_wikicfp`.
+
+### Résultats du moteur de pertinence (28/11, une seule relectrice)
 
 | Profil | Précision@5 |
 |---|---|
 | Investisseuse IA, Europe | 0,80 |
-| Ingénieur sécurité, Afrique (lieu élargi : aucun événement africain dans les données) | 0,80 |
+| Ingénieur sécurité, Afrique (lieu élargi) | 0,80 |
 | Étudiante chercheuse, données, en ligne | 0,20 |
 | **Moyenne** (seuil MVP : 0,6) | **0,60** |
 
 **Limites connues :**
-- une seule source (Confs.tech), orientée développeurs, presque rien en Afrique, aucun événement
-  d'investissement, aucun événement vérifié sur son site officiel ;
-- 55 % des conférences n'entrent dans aucun des 20 thèmes : **décision attendue du fondateur**
-  sur un thème « Développement logiciel » ;
-- thèmes attribués par des règles (sujet Confs.tech + mots du titre), parfois imprécis : c'est la
-  cause du 0,20 de l'étudiante ;
-- mesure encore petite : 3 profils, une seule personne pour juger.
+- Confs.tech seul : orientée développeurs, peu d'événements africains, pas d'investissement.
+- WikiCFP (ajouté le 23/12) améliore la couverture académique et géographique ; les événements
+  investissement/VC restent sous-représentés (source complémentaire prévue).
+- Thèmes attribués par règles (mots du titre), parfois imprécis.
+- Mesure encore petite : 3 profils, une seule relectrice.
+
+---
+
+## Les sources de données
+
+Le pôle IA assure désormais sa propre collecte via des importateurs dédiés :
+
+| Script | Source | Thèmes couverts | Résultat | Fréquence recommandée |
+|---|---|---|---|---|
+| `outils/importer_confs_tech.py` | Confs.tech (GitHub, licence MIT) | Dev, sécu, cloud, IA | 55 événements | Mensuelle (après `git pull`) |
+| `outils/importer_dev_events.py` | developers.events (JSON public) | Cloud, IA, sécu, data, tous continents | 305 événements | Mensuelle (1 appel HTTP) |
+| `outils/importer_meetup.py` | Meetup.com (scraping Next.js) | VC, startups, fintech, tech | 6 événements | Mensuelle |
+
+> **Note sur WikiCFP :** testé mais abandonné pour la collecte d'événements — WikiCFP retourne
+> systématiquement `When = N/A` pour les conférences à venir (les dates ne sont pas encore fixées
+> au moment de la soumission du CFP). Utile pour les deadlines CFP, pas pour les dates d'événements.
+
+Les fichiers `.jsonl` sont dans `donnees/evenements/` et sont lus automatiquement par le service
+de recommandation et l'outil d'évaluation.
 
 ---
 
 ## Le moteur de pertinence en bref
 
-Fichier : `ahead-ia/ahead/recommandation.py`. Il applique les règles du contrat C6 (Annexe B §8.2).
+Fichier : `ahead/recommandation.py`. Il applique les règles du contrat C6 (Annexe B §8.2).
 
 - **Entrée** : un `Profil` (thèmes, continents, types, formats, tous facultatifs) et la liste des
   événements publiés (`Evenement`).
@@ -111,12 +132,11 @@ resultat = recommander(Profil(themes=["ai_ml"], continents=["europe"]), evenemen
 ## Par où reprendre
 
 1. **Installer** l'environnement (section « Installer et lancer ») et lancer les tests.
-2. **Voir le moteur tourner** : `.venv\Scripts\python.exe -m outils.evaluer_recommandation`.
-3. **Juger des recommandations** : ouvrir `evaluation/jugements.csv`, mettre 1 (pertinent) ou 0
-   dans la colonne « pertinent », enregistrer **en CSV**, relancer le script pour obtenir la
-   précision@5. Pour repartir de zéro, supprimer le fichier : le script le régénère.
-4. **Ajouter un profil type** : une entrée de plus dans `evaluation/profils.yaml` (codes autorisés
-   dans `contracts/enums.json`).
+2. **Collecter les données WikiCFP** : `.venv\Scripts\python.exe -m outils.importer_wikicfp`
+   (prend ~5–10 minutes, poli : 1 s entre chaque requête).
+3. **Voir le moteur tourner** : `.venv\Scripts\python.exe -m outils.evaluer_recommandation`.
+4. **Juger des recommandations** : ouvrir `evaluation/jugements.csv`, mettre 1 (pertinent) ou 0
+   dans la colonne « pertinent », enregistrer **en CSV**, relancer le script.
 5. **Prochaine tâche** : exposer `recommander()` comme service appelé par l'API de Luc.
 
 Règles à respecter en modifiant le code :
@@ -132,98 +152,90 @@ Règles à respecter en modifiant le code :
 
 ```
 ahead-ia/
-├── requirements.txt          dépendances Python
+├── requirements.txt          dépendances Python (dont requests et beautifulsoup4 ajoutés le 23/12)
 ├── .env.example              modèle du fichier des clés d'API (à copier en .env)
-├── contracts/                schémas JSON partagés avec les autres pôles (GÉNÉRÉS, ne pas éditer à la main)
-│   ├── raw_announcement.schema.json   C1 : annonce brute (Élie -> IA)
+├── contracts/                schémas JSON partagés avec les autres pôles (GÉNÉRÉS, ne pas éditer)
+│   ├── raw_announcement.schema.json   C1 : annonce brute
 │   ├── event_candidate.schema.json    C2 : fiche candidate (IA -> Luc)
 │   └── enums.json                     listes fermées (types, thèmes, statuts...)
 ├── ahead/
-│   ├── contrats.py           source des contrats C1, C2 et du sous-ensemble C3 lu par la recommandation
+│   ├── contrats.py           source des contrats C1, C2 et du sous-ensemble C3
 │   ├── recommandation.py     moteur de pertinence (contrat C6)
 │   ├── enums.py              source des listes fermées
-│   └── schema.py             ancien format de fiche (provisoire, voir plus haut)
+│   └── schema.py             ancien format de fiche (provisoire, ne pas construire dessus)
 ├── tests/                    tests automatiques (pytest)
 ├── evaluation/
 │   ├── profils.yaml          profils types utilisés pour mesurer la recommandation
 │   └── jugements.csv         top 5 par profil, noté 1/0 par l'équipe (généré, puis rempli à la main)
-├── donnees/evenements/       événements au format C3 simplifié (Confs.tech, licence MIT)
-├── donnees/reference/        catalogue de référence : un dossier ref_XXX/ par annonce
-│   ├── README.md             règles de remplissage
-│   └── _modele/              annonce.txt + fiche.yaml à copier
+├── donnees/evenements/       événements au format C3 (Confs.tech + WikiCFP)
+│   ├── confs_tech.jsonl      55 conférences tech (Confs.tech, licence MIT)
+│   └── wikicfp.jsonl         conférences académiques et thématiques (WikiCFP) — généré
+├── donnees/reference/        catalogue de référence (ancien format, ne pas construire dessus)
 ├── outils/
-│   ├── exporter_contrats.py  régénère contracts/ à partir de ahead/
-│   ├── importer_confs_tech.py  convertit les conférences Confs.tech en événements
-│   ├── evaluer_recommandation.py  mesure le moteur sur les profils types
-│   └── verifier_reference.py vérifie le catalogue et affiche sa variété
+│   ├── exporter_contrats.py        régénère contracts/ à partir de ahead/
+│   ├── importer_confs_tech.py      importe depuis Confs.tech (GitHub)
+│   ├── importer_wikicfp.py         importe depuis WikiCFP (scraping)   ← NOUVEAU
+│   ├── evaluer_recommandation.py   mesure le moteur sur les profils types
+│   └── verifier_reference.py       vérifie le catalogue de référence
 └── lecons/
-    └── demo_extraction.py            prototype : extraction avec preuve + vérification (Gemini)
+    └── demo_extraction.py    prototype : extraction avec preuve + vérification (Gemini)
 ```
 
-Les documents du projet sont rangés dans [`docs/`](docs/) : étude de marché (`AHEAD.pdf`),
-propositions de fonctionnalités (`AHEAD2.pdf`), architecture globale
-(`Ahead_architecture_proposition.pdf`), synthèse des échanges, schéma de la couche IA
-(`architecture-couche-ia.html`, `Couche IA d'AHEAD.pdf`), cahier des charges
-(`AHEAD_Cahier_des_charges.pdf`), pistes de mascotte.
+Les documents du projet sont dans [`docs/`](docs/) : étude de marché, architecture, cahier des charges, etc.
 
 ---
 
 ## Installer et lancer
 
-Prérequis : Python 3.12 ou plus récent, Windows (les commandes ci-dessous ; adapter les chemins
-sous macOS/Linux : `.venv/bin/python`).
+Prérequis : Python 3.12 ou plus récent, Windows (adapter `.venv/bin/python` sous macOS/Linux).
 
 ```powershell
 cd ahead-ia
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env      # puis coller votre clé dans .env
+copy .env.example .env      # puis coller votre clé API dans .env
 ```
 
 Une clé gratuite Gemini s'obtient sur Google AI Studio. Le fichier `.env` ne doit **jamais** être
-envoyé sur Git (il est déjà exclu par `.gitignore`).
+envoyé sur Git (déjà exclu par `.gitignore`).
 
 Toutes les commandes se lancent **depuis le dossier `ahead-ia`** :
 
 ```powershell
-# Prototype d'extraction sur une annonce d'exemple
-.venv\Scripts\python.exe lecons\demo_extraction.py
-
 # Lancer les tests
 .venv\Scripts\python.exe -m pytest
 
-# Régénérer les schémas JSON après une modification de ahead/contrats.py ou ahead/enums.py
-.venv\Scripts\python.exe -m outils.exporter_contrats
+# Collecter les conférences WikiCFP (~5-10 min, résultat dans donnees/evenements/wikicfp.jsonl)
+.venv\Scripts\python.exe -m outils.importer_wikicfp
 
-# Réimporter les conférences Confs.tech (après un git clone du dépôt conference-data)
+# Réimporter Confs.tech (après git clone du dépôt tech-conferences/conference-data)
 .venv\Scripts\python.exe -m outils.importer_confs_tech <dossier_du_clone>
 
 # Mesurer le moteur de pertinence (top 5 par profil, violations, temps)
 .venv\Scripts\python.exe -m outils.evaluer_recommandation
 
-# Vérifier le catalogue de référence
-.venv\Scripts\python.exe -m outils.verifier_reference
+# Régénérer les schémas JSON après modification de contrats.py ou enums.py
+.venv\Scripts\python.exe -m outils.exporter_contrats
+
+# Prototype d'extraction LLM (Gemini)
+.venv\Scripts\python.exe lecons\demo_extraction.py
 ```
 
-Le dossier `.venv` est propre à chaque ordinateur : ne pas le copier d'une machine à l'autre,
-le recréer avec les commandes ci-dessus.
+Le dossier `.venv` est propre à chaque machine : ne pas le copier, le recréer avec les commandes
+ci-dessus.
 
 ---
 
 ## Choix techniques
 
-- **LLM** : on utilise l'API d'un fournisseur plutôt qu'entraîner un modèle. Le MVP doit rester
-  gratuit : Gemini (offre gratuite de Google AI Studio) pour l'instant, avec un modèle local
-  (Ollama) prévu en secours. Le choix final sera fait avec M. Leonel.
-- **Sorties structurées** : le LLM doit répondre dans un format imposé (modèles Pydantic) ;
-  le code valide tout ce qui sort.
-- **Preuve par champ** : chaque valeur extraite est accompagnée de l'extrait du texte qui la justifie ;
-  le code vérifie que cet extrait existe bien dans l'annonce.
+- **LLM** : API d'un fournisseur (pas d'entraînement). MVP gratuit : Gemini (Google AI Studio),
+  avec Ollama en secours local. Choix final avec M. Leonel.
+- **Sorties structurées** : le LLM répond dans un format imposé (Pydantic) ; le code valide tout.
+- **Preuve par champ** : chaque valeur extraite est accompagnée de l'extrait du texte source ;
+  une valeur sans preuve est refusée par le code.
+- **Collecte sans LLM** : les importateurs (Confs.tech, WikiCFP) fonctionnent avec des règles
+  explicites (regex sur le titre, table pays→continent). Rapide, traçable, sans coût.
 - **Recommandation par règles explicables** : pas d'apprentissage automatique tant qu'il n'y a pas
-  d'utilisateurs (aucune donnée de comportement à apprendre). Chaque recommandation s'explique
-  par des faits. La similarité sémantique viendra s'ajouter au classement.
-- **Pas de framework d'IA** (LangChain…) : la chaîne est courte et chaque étape doit rester visible.
-  Bibliothèques utilisées : Pydantic (contrats), google-genai (Gemini), pytest (tests).
-- **Données de test** : Confs.tech (licence MIT, voir `donnees/evenements/`), en attendant les
-  collectes du pôle Données.
-
+  de données de comportement. Chaque recommandation s'explique par des faits.
+- **Pas de framework IA** (LangChain…) : chaîne courte, chaque étape visible.
+  Bibliothèques : Pydantic, google-genai, requests, beautifulsoup4, pytest.

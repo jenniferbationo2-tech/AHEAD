@@ -26,25 +26,41 @@ from ahead.enums import THEMES
 from ahead.recommandation import Profil, recommander, respecte
 
 RACINE = Path(__file__).resolve().parent.parent
-EVENEMENTS = RACINE / "donnees" / "evenements" / "confs_tech.jsonl"
+DOSSIER_EVENEMENTS = RACINE / "donnees" / "evenements"
 PROFILS = RACINE / "evaluation" / "profils.yaml"
 JUGEMENTS = RACINE / "evaluation" / "jugements.csv"
 COLONNES = ["profil", "rang", "pertinent", "titre", "dates", "lieu", "format", "themes", "raisons"]
 
 
 def charger_evenements():
-    with EVENEMENTS.open(encoding="utf-8") as f:
-        return [Evenement.model_validate_json(ligne) for ligne in f if ligne.strip()]
+    """Lit tous les fichiers .jsonl présents dans donnees/evenements/ (toutes sources)."""
+    evenements = []
+    for fichier in sorted(DOSSIER_EVENEMENTS.glob("*.jsonl")):
+        avant = len(evenements)
+        with fichier.open(encoding="utf-8") as f:
+            for ligne in f:
+                ligne = ligne.strip()
+                if ligne:
+                    try:
+                        evenements.append(Evenement.model_validate_json(ligne))
+                    except Exception:
+                        pass
+        print(f"  {fichier.name} : {len(evenements) - avant} événements")
+    return evenements
 
 
 def main():
     aujourd_hui = date.today()
     evenements = charger_evenements()
-    par_id = {str(e.event_id): e for e in evenements}
+    # Index par event_id — garde la première occurrence (même logique que le moteur)
+    par_id = {}
+    for e in evenements:
+        if str(e.event_id) not in par_id:
+            par_id[str(e.event_id)] = e
     profils = yaml.safe_load(PROFILS.read_text(encoding="utf-8"))
 
     lignes, violations = [], 0
-    print(f"{len(evenements)} événements, {len(profils)} profils, date du jour {aujourd_hui}\n")
+    print(f"\n{len(evenements)} événements au total, {len(profils)} profils, date du jour {aujourd_hui}\n")
 
     for nom, donnees in profils.items():
         profil = Profil(**{k: v for k, v in donnees.items() if k != "description"})
@@ -60,6 +76,7 @@ def main():
             # Contrôle automatique : la recommandation respecte-t-elle les contraintes non relâchées ?
             if not respecte(e, profil, aujourd_hui, set(resultat.relaxed_constraints)):
                 violations += 1
+                print(f"  !! VIOLATION : {e.title[:50]} | format={e.event_format} continent={e.continent}")
             assert r.reasons and not any("%" in x.texte for x in r.reasons)
             raisons = " | ".join(x.texte for x in r.reasons)
             lieu = f"{e.city or ''} {e.country_code or ''}".strip() or "en ligne"

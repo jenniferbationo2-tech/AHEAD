@@ -5,3 +5,7 @@ pydantic==2.14.1
 python-dotenv==1.2.4
 PyYAML==6.0.3
 pytest==8.4.2
+requests==2.32.4
+beautifulsoup4==4.13.4
+fastapi==0.115.6
+uvicorn==0.32.1
