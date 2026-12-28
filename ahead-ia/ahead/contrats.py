@@ -39,7 +39,7 @@ class Strict(BaseModel):
 
 
 # ════════════════════════════════════════════════════════════════════
-# C1 — Élie -> IA : l'annonce brute
+# C1  : l'annonce brute
 # ════════════════════════════════════════════════════════════════════
 
 class Attachment(Strict):
@@ -124,7 +124,7 @@ class Fields(Strict):
     edition_year: Champ[int] = Champ()                     # R
     edition_number: Champ[int] = Champ()                   # F
     event_format: Champ[EventFormat] = Champ()             # O
-    event_status: Champ[EventStatus] = Champ()             # O (défaut publié : scheduled)
+    event_status: Champ[EventStatus] = Champ()             # O (défaut publié)
     official_url: Champ[str] = Champ()                     # O
     languages: Champ[list[CodeLangue]] = Champ()           # F
     # Dates
@@ -134,7 +134,7 @@ class Fields(Strict):
     date_text_raw: Champ[str] = Champ()                    # F
     start_time: Champ[Heure] = Champ()                     # F
     end_time: Champ[Heure] = Champ()                       # F
-    timezone: Champ[str] = Champ()                         # R (nom IANA)
+    timezone: Champ[str] = Champ()                         # R (nom )
     registration_deadline: Champ[date] = Champ()           # R
     early_bird_deadline: Champ[date] = Champ()             # F
     cfp_deadline: Champ[date] = Champ()                    # F

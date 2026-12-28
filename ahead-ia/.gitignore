@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .coverage
 donnees/index/
+# Extraits de pages web (droits, noms de personnes) : jamais dans un dépôt public.
+# Se reconstruit avec : python -m outils.collecter_exemples evaluation/sources.jsonl evaluation/annonces_c1.jsonl
+evaluation/annonces_c1.jsonl

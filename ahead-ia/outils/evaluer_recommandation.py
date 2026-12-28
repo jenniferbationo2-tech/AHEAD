@@ -9,14 +9,17 @@ Mettez 1 (pertinent) ou 0 dans la colonne « pertinent », gardez le format CSV,
 la précision@5 (seuil MVP : 0,6) n'est donnée que si les 5 résultats de chaque profil sont jugés.
 
 Contrôles automatiques : contraintes violées (seuil 0), raisons présentes et sans pourcentage, temps de calcul.
-Le catalogue et la date du jour sont ceux du catalogue de test, pour que la mesure soit rejouable.
+Les événements sont TOUS ceux de donnees/evenements/*.jsonl. La date du jour est celle des derniers jugements de
+l'équipe (JOUR_JUGEMENTS), pour que la mesure soit rejouable.
 """
 import csv
 import time
+from datetime import date
 
 import yaml
 
 from ahead.config import RACINE
+from ahead.contrats import Evenement
 from ahead.enums import THEMES
 from ahead.rag.document import texte_a_vectoriser
 from ahead.recommandation import Profil, recommander, respecte, similarites
@@ -24,6 +27,24 @@ from ahead.recommandation import Profil, recommander, respecte, similarites
 PROFILS = RACINE / "evaluation" / "profils.yaml"
 JUGEMENTS = RACINE / "evaluation" / "jugements.csv"
 COLONNES = ["profil", "rang", "pertinent", "titre", "dates", "lieu", "format", "themes", "raisons"]
+
+
+JOUR_JUGEMENTS = date(2026, 12, 28)
+DOSSIER_EVENEMENTS = RACINE / "donnees" / "evenements"
+
+
+def charger_evenements(dossier=DOSSIER_EVENEMENTS) -> list[Evenement]:
+    """Toutes les sources du dossier. Une fiche malformée est signalée, elle n'arrête rien."""
+    par_id = {}
+    for fichier in sorted(dossier.glob("*.jsonl")):
+        for n, ligne in enumerate(fichier.read_text(encoding="utf-8").splitlines(), 1):
+            if ligne.strip():
+                try:
+                    e = Evenement.model_validate_json(ligne)
+                    par_id.setdefault(e.event_id, e)
+                except ValueError as erreur:
+                    print(f"  fiche ignorée : {fichier.name} ligne {n} ({str(erreur).splitlines()[0]})")
+    return list(par_id.values())
 
 
 def lire_profils() -> dict[str, dict]:
@@ -61,14 +82,13 @@ def classer_profils(evenements, embedder, jour, k=5):
 
 def main():
     from ahead.embeddings import embedder_par_defaut
-    from ahead.evaluation.mesures import JOUR_TEST, lire_catalogue
-    evenements, embedder = lire_catalogue(), embedder_par_defaut()
+    evenements, embedder = charger_evenements(), embedder_par_defaut()
     embedder.encoder(["chauffe"], "query")
     par_id, profils, juges = {str(e.event_id): e for e in evenements}, lire_profils(), lire_jugements()
     lignes, connues, violations, precisions = lire_lignes(), {(l["profil"], l["titre"]) for l in lire_lignes()}, 0, {}
-    print(f"{len(evenements)} événements, {len(profils)} profils, date du jour figée au {JOUR_TEST}\n")
+    print(f"{len(evenements)} événements, {len(profils)} profils, date du jour figée au {JOUR_JUGEMENTS}\n")
 
-    for nom, resultat, fautes, duree in classer_profils(evenements, embedder, JOUR_TEST):
+    for nom, resultat, fautes, duree in classer_profils(evenements, embedder, JOUR_JUGEMENTS):
         violations += fautes
         print(f"■ {nom} — {profils[nom]['description']}")
         if resultat.relaxed_constraints:

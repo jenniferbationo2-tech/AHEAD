@@ -215,6 +215,17 @@ def recommander(p: Profil, evenements: list[Evenement], aujourd_hui: date, k: in
             relachees.add(contrainte)
             candidats = [e for e in evenements if respecte(e, p, aujourd_hui, relachees)]
 
+    # Dédoublonnage par URL officielle ET date : deux fiches de sources différentes peuvent pointer vers
+    # le même événement, mais une même adresse sert aussi à plusieurs éditions (2026, 2027...).
+    vus_urls: set = set()
+    candidats_uniques = []
+    for e in candidats:
+        url_norm = (e.official_url.rstrip("/").lower(), e.start_date)
+        if url_norm not in vus_urls:
+            vus_urls.add(url_norm)
+            candidats_uniques.append(e)
+    candidats = candidats_uniques
+
     notes = [(evaluer(e, p, aujourd_hui), e) for e in candidats]
     # Tri : score décroissant, puis date la plus proche en cas d'égalité.
     notes.sort(key=lambda x: (-(x[0][0] + POIDS_SENS * sens.get(str(x[1].event_id), 0)), x[1].start_date, x[1].title))

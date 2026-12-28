@@ -18,6 +18,7 @@ from ahead.evaluation.golden import bilan, lire, lire_annonces
 from ahead.evaluation.rapport import construire, en_markdown
 from ahead.llm import llm_par_defaut
 from ahead.qualification.orchestrateur import VERSION_CHAINE
+from outils.evaluer_recommandation import JOUR_JUGEMENTS, charger_evenements
 
 RAPPORTS = RACINE / "evaluation" / "rapports"
 
@@ -30,7 +31,7 @@ def evaluer(embedder, llm=None, jour: date | None = None, precedent: dict | None
     officielles, err_o = me.mesurer_chaine([l for l in lignes if l.annotation == "validated"], annonces, embedder, llm)
     indicatives, err_i = me.mesurer_chaine([l for l in lignes if l.split == "test" and l.annotation == "to_review"], annonces, embedder, llm)
     # La recommandation est jugée par des humains (jugements.csv) : elle compte des deux côtés.
-    reco, err_r = me.mesurer_recommandation(catalogue, embedder, me.JOUR_TEST)
+    reco, err_r = me.mesurer_recommandation(charger_evenements(), embedder, JOUR_JUGEMENTS)
     for cible, erreurs, choix in ((officielles, err_o, humain), (indicatives, err_i, list)):
         for mesurer, cas in ((me.mesurer_recherche, choix(requetes)), (me.mesurer_rag, choix(questions))):
             valeurs, e = mesurer(cas, catalogue, embedder, me.JOUR_TEST)

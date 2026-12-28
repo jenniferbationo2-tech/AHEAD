@@ -14,7 +14,7 @@ def evt(titre, jours=30, themes=("ai_ml",), continent="europe", fmt="in_person",
     return Evenement(
         event_id=uuid.uuid5(uuid.NAMESPACE_DNS, titre), title=titre, event_type=type_,
         event_format=fmt, start_date=debut, end_date=debut, city="Ville", country_code="FR",
-        continent=continent, themes=list(themes), official_url="https://exemple.org",
+        continent=continent, themes=list(themes), official_url=f"https://exemple.org/{uuid.uuid5(uuid.NAMESPACE_DNS, titre)}",
         event_status=statut,
         sources=[{"source_id": "test", "url": "https://exemple.org",
                   "observed_at": "2026-11-28T00:00:00Z", "kind": "official_site"}])
@@ -113,3 +113,9 @@ def test_recommandation_sous_une_seconde():
 def test_elargissement_sans_effet_pas_annonce():
     res = recommander(Profil(themes=["ai_ml"], continents=["europe"]), [evt("Seul")], AUJOURD_HUI)
     assert titres(res) == ["Seul"] and res.relaxed_constraints == []
+
+
+def test_meme_url_meme_date_une_seule_fiche_mais_deux_editions_restent():
+    memes = [evt("AI Con"), evt("AI Con 2027"), evt("AI Con, édition suivante", jours=300)]
+    memes = [e.model_copy(update={"official_url": "https://aicon.org/"}) for e in memes]
+    assert len(titres(recommander(Profil(), memes, AUJOURD_HUI))) == 2
