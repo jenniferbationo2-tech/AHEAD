@@ -64,6 +64,8 @@ def main():
         "Jeu de référence conforme": lambda: lancer(["-m", "outils.valider_golden", "--verifier"], env),
         "Aucun secret dans Git": aucun_secret,
         "Démonstration de bout en bout": lambda: lancer(["-m", "outils.demo_bout_en_bout"], env),
+        # Le faux embedder suffit ici : on vérifie les échanges entre serveurs, pas la qualité des résultats.
+        "Intégration avec un backend": lambda: lancer(["-m", "outils.essai_integration", "--rapide"], env),
         "Rapport qualité généré": lambda: lancer(["-m", "outils.evaluer"] + (["--sans-ecrire"] if rapide else []), env),
     }
 
@@ -85,6 +87,7 @@ def main():
         "Jeu de référence conforme": derniere(r'"total": (\d+)', s["Jeu de référence conforme"], "?") + " annonces, "
         + derniere(r'"validated": (\d+)', s["Jeu de référence conforme"], "?") + " relues par un humain",
         "Démonstration de bout en bout": derniere(r"^Démonstration terminée : (.*)$", s["Démonstration de bout en bout"], "interrompue"),
+        "Intégration avec un backend": f"{s['Intégration avec un backend'].count('  PASS  ')} échanges vérifiés entre deux serveurs",
         "Rapport qualité généré": derniere(r"^(\d+ ligne.*)$", s["Rapport qualité généré"], "échec")}
     print("1. LE CODE FONCTIONNE-T-IL ?\n")
     for nom, (ok, sortie, duree) in resultats.items():

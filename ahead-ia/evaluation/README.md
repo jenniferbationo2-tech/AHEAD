@@ -2,7 +2,7 @@
 
 | Fichier | Contenu | Qui le remplit |
 |---|---|---|
-| `annonces_c1.jsonl` | 155 pages réelles + 28 entrées de l'annuaire Confs.tech, au format C1 | `outils/collecter_exemples.py` |
+| `annonces_c1.jsonl` | 155 pages réelles + 28 entrées de Confs.tech, au format C1. **Absent de Git** : `python -m outils.reconstruire_annonces` | reconstruit |
 | `golden_set.jsonl` | valeurs attendues pour chaque annonce | pré-rempli, **à relire par des humains** |
 | `preannotations.json` | étiquettes proposées par une IA et données de l'annuaire | base du pré-remplissage |
 | `catalogue_test.jsonl` | 51 événements C3 non vérifiés, figés au 24/12/2026 | `outils/construire_catalogue_test.py` |
@@ -17,5 +17,5 @@
 métriques officielles.
 
 **Droits :** `annonces_c1.jsonl` contient des extraits (3 000 caractères au plus) de pages officielles, e-mails et téléphones masqués.
-`robots.txt` a été respecté ; les conditions d'utilisation de chaque site n'ont pas été lues. À garder dans un dépôt privé.
-Confs.tech est sous licence MIT. L'agenda developers.events n'a pas été utilisé : son contenu est sous licence CC BY-NC (usage non commercial).
+`robots.txt` a été respecté ; les conditions d'utilisation de chaque site n'ont pas été lues. Le dépôt étant public, ce fichier n'y est pas.
+Confs.tech est sous licence MIT.

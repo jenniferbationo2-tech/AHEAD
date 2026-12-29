@@ -1,241 +1,331 @@
 # AHEAD — couche IA
 
-AHEAD est une plateforme de veille sur les événements technologiques (conférences, salons,
-sommets, forums, congrès scientifiques). Elle ne liste pas tout : elle **trie, vérifie et explique**
-quels événements comptent, et pourquoi.
+AHEAD trouve, vérifie et recommande des événements technologiques, et explique pourquoi ils comptent.
+Ce dépôt contient le travail du **pôle IA** (Jennifer et Jaurès).
 
-Ce dépôt contient le travail du **pôle IA** : la chaîne qui transforme une
-annonce brute en fiche événement fiable, puis la recommandation.
+> **Le LLM propose, le code vérifie, l'humain valide.** Une information sans preuve dans la source n'est jamais affichée.
 
-> Principe : **le LLM propose, le code vérifie, l'humain valide.**
-> Une information sans preuve dans la source n'est jamais affichée : elle reste « à confirmer ».
+**Sommaire** : [1. Installer](#1-installer) · [2. Tester](#2-tester) · [3. Choisir ses modèles](#3-choisir-ses-modèles) ·
+[4. Intégrer dans le projet](#4-intégrer-dans-le-projet) · [5. Qui fait quoi](#5-qui-fait-quoi) · [6. Où en est-on](#6-où-en-est-on) ·
+[7. Organisation du code](#7-organisation-du-code)
 
 ---
 
-## Où se situe ce dépôt dans le projet
+## 1. Installer
+
+Il faut **Python 3.12**, environ 2 Go de disque et Internet pour la première fois. Aucune clé d'API n'est nécessaire.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/jenniferbationo2-tech/AHEAD.git
+cd AHEAD
+git checkout jaures/evaluation-rag        # inutile une fois la branche fusionnée dans main
+cd ahead-ia
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+copy .env.example .env
+```
+
+**Linux / macOS**
+
+```bash
+git clone https://github.com/jenniferbationo2-tech/AHEAD.git
+cd AHEAD && git checkout jaures/evaluation-rag && cd ahead-ia
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install --upgrade pip
+pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu    # Linux : évite la version GPU, très lourde
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Toutes les commandes suivantes se lancent depuis `ahead-ia`, environnement activé.
+
+| Problème | Solution |
+|---|---|
+| `CERTIFICATE_VERIFY_FAILED` | Un antivirus (Avast...) remplace les certificats. Refaire `pip install --upgrade pip`, puis réessayer. Ne pas désactiver la vérification. |
+| `Activate.ps1` est bloqué | `Set-ExecutionPolicy -Scope Process RemoteSigned`, ou écrire `.venv\Scripts\python.exe` à la place de `python`. |
+| Accents illisibles dans le terminal | `$env:PYTHONIOENCODING="utf-8"` |
+
+---
+
+## 2. Tester
+
+### Étape 1 : tout d'un coup
 
 ```
-Sources ──► [collecte IA] annonce brute ──► [Jennifer] fiche candidate (C2) ──► [Luc] événement publié (C3)
-                                                                                    │
-                                       [Jaurès] évaluation, embeddings, RAG ◄───────┤
-                                       [Steve] interface web ◄──────────────────────┘
+python -m outils.verifier_tout --rapide     # sans modèle ni Internet : le code marche-t-il ?
+python -m outils.verifier_tout              # avec le vrai modèle d'embeddings, téléchargé la première fois
 ```
 
-> **Note (23 décembre 2026) :** Élie ne fait plus partie du projet. La collecte des annonces
-> est désormais assurée directement par le pôle IA via des importateurs dédiés (voir ci-dessous).
+**Ce que vous devez voir :** sept lignes `PASS`, puis `RÉSULTAT : PASS`. En cas de `FAIL`, l'erreur s'affiche juste en dessous.
 
-| Pôle | Responsable | Ce qu'il livre |
+Un second tableau compare la **qualité** aux seuils du cahier des charges. Il affiche « non mesuré » tant que personne n'a relu le jeu de
+référence. C'est normal : un `PASS` prouve que le code marche, pas que ses résultats sont assez bons.
+
+### Étape 2 : voir la chaîne travailler
+
+```
+python -m outils.demo_bout_en_bout
+```
+
+Une annonce brute devient une fiche avec ses preuves, puis elle est publiée, indexée, retrouvée par une recherche, citée par l'assistant et recommandée.
+**Ce que vous devez voir :** la dernière ligne commence par « Démonstration terminée ».
+
+### Étape 3 : essayer à la main
+
+Lancer le service, puis ouvrir **http://localhost:8001/docs** : chaque route a un bouton « Try it out ».
+
+```
+python -m uvicorn ahead.service:app --port 8001
+```
+
+Au premier lancement, il charge les événements de `donnees/evenements/`. Exemples à coller dans `/docs` :
+
+| Route | Corps à essayer | Ce que vous devez voir |
 |---|---|---|
-| **IA — collecte, qualification et recommandation** | **Jennifer** | Collecte des événements, fiches candidates (C2) et recommandations expliquées (C6) |
-| IA — évaluation et RAG | Jaurès | Jeu de référence, rapports qualité (C7), service `/v1/embed`, `/v1/search`, `/v1/ask` |
-| Backend | Luc | Base PostgreSQL, API, événements publiés (C3, C5) |
-| Frontend / UX | Steve | Interface web |
-| Validation et arbitrages | Leonel Djomatchoua | Périmètre, listes fermées, validation des fiches |
+| `POST /v1/embed` | `{"texts": ["Sommet IA à Dakar"], "kind": "query"}` | un vecteur de 384 nombres |
+| `POST /v1/search` | `{"query": "blockchain et fintech en Asie", "top_k": 3}` | Singapore FinTech Festival en tête |
+| `POST /v1/ask` | `{"question": "Quels événements cybersécurité en Allemagne ?"}` | une réponse avec ses fiches citées |
+| `POST /v1/ask` | `{"question": "Quel temps fera-t-il demain ?"}` | « Je ne trouve pas cela dans AHEAD. » |
+| `POST /v1/recommend` | `{"profile": {"themes": ["ai_ml"], "locations": {"continents": ["europe"]}}, "limit": 3}` | trois événements, avec raisons et actions |
 
-Les contrats C1 à C7 sont décrits dans les annexes A et B du cahier des charges (8 novembre 2026).
+### Étape 4 : tester une partie précise
 
-### Ce que fait la chaîne IA (contrat C2)
-
-1. **Tri** : l'annonce est-elle un événement du périmètre ? (`yes` / `no` / `uncertain`, avec raison)
-2. **Extraction** : chaque champ rempli avec `{value, evidence, confidence, method}`.
-   Pas de preuve → `value = null`.
-3. **Vérification par le code** : formats, fin ≥ début, date future, pays valide, lien qui répond.
-4. **Classification** : 1 type et 1 à 3 thèmes d'une liste fermée.
-5. **Doublons** : règles (titre normalisé + dates + ville), puis similarité d'embeddings.
-6. **Routage** : publication directe si tout est sûr, sinon validation humaine.
-
----
-
-## État d'avancement (23 décembre 2026)
-
-**Priorité actuelle : enrichissement des données et préparation du service de recommandation.**
-
-| Élément | État |
+| Je veux vérifier... | Commande |
 |---|---|
-| Contrats C1, C2 et sous-ensemble C3 en Pydantic (`ahead/contrats.py`), listes fermées (`ahead/enums.py`), schémas JSON générés (`contracts/`) | Fait (v1.0.0), à valider avec Luc ; thèmes à valider par le fondateur |
-| Import de 55 conférences réelles (Confs.tech, licence MIT) | Fait (28/11) |
-| **Moteur de pertinence v0** (`ahead/recommandation.py`) : contraintes, classement, raisons en mots, élargissement | **Fait (28/11)** |
-| Mesure sur 3 profils types | Fait (28/11) : 0 violation, < 1 ms, précision@5 = 0,60 |
-| **Collecte WikiCFP** (`outils/importer_wikicfp.py`) : conférences académiques et thématiques mondiales | **Fait (23/12)** : [X] événements, couvrant [X] continents |
-| Tests automatiques | 17 tests, tous verts |
-| Service appelé par l'API de Luc | **À faire** : format d'appel à fixer avec Luc |
-| Recommandation d'action (s'inscrire, proposer une intervention, préparer) | À faire |
-| Garde-fous, réduction latence et coût, fiche technique | À faire |
-| Similarité sémantique (via `/v1/embed` de Jaurès) | À faire, dès que le service de Jaurès est disponible |
-| Collecte événements investissement / VC (Lu.ma ou autre) | À faire |
-| Chaîne de qualification C1 → C2 | **En pause**. Base existante : `lecons/demo_extraction.py` |
-| Catalogue de référence (`donnees/reference/`) | Ancien format — ne pas construire dessus |
+| l'embedding et le RAG (index, recherche, réponses, refus) | `python -m pytest tests/test_rag.py` |
+| les routes HTTP | `python -m pytest tests/test_service.py` |
+| le choix des modèles | `python -m pytest tests/test_modeles.py` |
+| un **vrai** modèle, chronométré | `python -m outils.modeles tester` |
+| l'extraction, les preuves, les doublons, l'injection de prompt | `python -m pytest tests/test_qualification.py` |
+| la recommandation | `python -m pytest tests/test_recommandation.py` |
+| les métriques et le jeu de référence | `python -m pytest tests/test_evaluation.py` |
+| les échanges entre deux serveurs | `python -m outils.essai_integration` |
+| une annonce à moi | `python -m outils.qualifier mon_annonce.json` |
 
-> **[X]** = à remplir avec les chiffres du terminal après avoir lancé `importer_wikicfp`.
+Aucun test automatique n'utilise Internet ni un vrai LLM. GitHub les relance à chaque envoi (`.github/workflows/tests.yml`).
 
-### Résultats du moteur de pertinence (28/11, une seule relectrice)
+### Étape 5 : mesurer la qualité
 
-| Profil | Précision@5 |
-|---|---|
-| Investisseuse IA, Europe | 0,80 |
-| Ingénieur sécurité, Afrique (lieu élargi) | 0,80 |
-| Étudiante chercheuse, données, en ligne | 0,20 |
-| **Moyenne** (seuil MVP : 0,6) | **0,60** |
-
-**Limites connues :**
-- Confs.tech seul : orientée développeurs, peu d'événements africains, pas d'investissement.
-- WikiCFP (ajouté le 23/12) améliore la couverture académique et géographique ; les événements
-  investissement/VC restent sous-représentés (source complémentaire prévue).
-- Thèmes attribués par règles (mots du titre), parfois imprécis.
-- Mesure encore petite : 3 profils, une seule relectrice.
-
----
-
-## Les sources de données
-
-Le pôle IA assure désormais sa propre collecte via des importateurs dédiés :
-
-| Script | Source | Thèmes couverts | Résultat | Fréquence recommandée |
-|---|---|---|---|---|
-| `outils/importer_confs_tech.py` | Confs.tech (GitHub, licence MIT) | Dev, sécu, cloud, IA | 55 événements | Mensuelle (après `git pull`) |
-| `outils/importer_dev_events.py` | developers.events (JSON public) | Cloud, IA, sécu, data, tous continents | 305 événements | Mensuelle (1 appel HTTP) |
-| `outils/importer_meetup.py` | Meetup.com (scraping Next.js) | VC, startups, fintech, tech | 6 événements | Mensuelle |
-
-> **Note sur WikiCFP :** testé mais abandonné pour la collecte d'événements — WikiCFP retourne
-> systématiquement `When = N/A` pour les conférences à venir (les dates ne sont pas encore fixées
-> au moment de la soumission du CFP). Utile pour les deadlines CFP, pas pour les dates d'événements.
-
-Les fichiers `.jsonl` sont dans `donnees/evenements/` et sont lus automatiquement par le service
-de recommandation et l'outil d'évaluation.
-
----
-
-## Le moteur de pertinence en bref
-
-Fichier : `ahead/recommandation.py`. Il applique les règles du contrat C6 (Annexe B §8.2).
-
-- **Entrée** : un `Profil` (thèmes, continents, types, formats, tous facultatifs) et la liste des
-  événements publiés (`Evenement`).
-- **Étape 1, contraintes** : on retire les événements passés, annulés, hors zone (sauf en ligne),
-  ou d'un type, d'un format ou de thèmes non demandés.
-- **Étape 2, classement** : des points pour chaque thème commun (+3), une date proche
-  (+2 sous 60 jours, +1 sous 180 jours), un appel à intervenants bientôt clos (+1), une fiche
-  vérifiée (+1). Les poids sont en haut du fichier.
-- **Étape 3, raisons** : une phrase par fait vrai (`theme_match`, `location_match`, `date_soon`...).
-  **Le score n'est jamais renvoyé**, et il n'y a jamais de pourcentage.
-- **Élargissement** : s'il y a moins de 5 résultats, on relâche le lieu, puis le format, le type,
-  les thèmes, et on l'indique dans `relaxed_constraints`.
-
-```python
-from datetime import date
-from ahead.recommandation import Profil, recommander
-resultat = recommander(Profil(themes=["ai_ml"], continents=["europe"]), evenements, date.today())
+```
+python -m outils.reconstruire_annonces                  # une fois : relit les pages du jeu de référence
+python -m outils.valider_golden --nom <prénom>          # un humain relit les réponses attendues
+python -m outils.evaluer                                # rapport dans evaluation/rapports/
 ```
 
----
+Il reste aussi à noter 1 ou 0 dans `evaluation/jugements.csv` (recommandations) et `evaluation/jugements_rag.csv` (réponses de l'assistant).
 
-## Par où reprendre
-
-1. **Installer** l'environnement (section « Installer et lancer ») et lancer les tests.
-2. **Collecter les données WikiCFP** : `.venv\Scripts\python.exe -m outils.importer_wikicfp`
-   (prend ~5–10 minutes, poli : 1 s entre chaque requête).
-3. **Voir le moteur tourner** : `.venv\Scripts\python.exe -m outils.evaluer_recommandation`.
-4. **Juger des recommandations** : ouvrir `evaluation/jugements.csv`, mettre 1 (pertinent) ou 0
-   dans la colonne « pertinent », enregistrer **en CSV**, relancer le script.
-5. **Prochaine tâche** : exposer `recommander()` comme service appelé par l'API de Luc.
-
-Règles à respecter en modifiant le code :
-- une liste fermée ou un contrat se modifie dans `ahead/enums.py` ou `ahead/contrats.py`, jamais
-  dans `contracts/` ; puis on relance `outils.exporter_contrats` ;
-- une modification des listes fermées doit être validée par le fondateur ;
-- chaque raison affichée doit correspondre à un fait vérifiable, jamais à un texte inventé ;
-- on relance les tests avant chaque envoi sur Git.
+Les sorties réelles, la matrice des exigences et les limites sont dans **[docs/TESTS_ET_PREUVES.md](docs/TESTS_ET_PREUVES.md)**.
 
 ---
 
-## Organisation du code
+## 3. Choisir ses modèles
+
+Aucun modèle n'est imposé. Tout se règle dans **[`ahead-ia/modeles.toml`](ahead-ia/modeles.toml)**, sans toucher au code, avec un modèle différent par tâche.
+
+| Tâche | Ce qu'elle fait | Réglage livré |
+|---|---|---|
+| `tri` | est-ce un événement ? | Gemini si une clé existe, sinon Ollama |
+| `extraction` | formaliser un texte libre en champs, avec preuves | Gemini si une clé existe, sinon Ollama |
+| `resume` | « pourquoi c'est important » | désactivé |
+| `redaction` | rédiger les réponses de l'assistant (RAG) | Gemini si une clé existe, sinon phrases assemblées par le code |
+| `embeddings` | recherche, doublons, recommandation | `multilingual-e5-small`, en local |
+
+```
+python -m outils.modeles                                             # qui fait quoi, et est-ce prêt ?
+python -m outils.modeles choisir extraction ollama:llama3.1          # changer une tâche
+python -m outils.modeles choisir redaction groq:llama-3.3-70b-versatile ollama:llama3.1    # le second sert de secours
+python -m outils.modeles choisir tri aucun                           # sans LLM : les règles du code suffisent
+python -m outils.modeles choisir embeddings ollama:nomic-embed-text
+python -m outils.modeles tester                                      # vérifier que le nouveau modèle répond
+python -m outils.modeles reinitialiser extraction                    # revenir au réglage de l'équipe
+```
+
+- **Pour vous seul :** `choisir` écrit dans `.env`. **Pour toute l'équipe :** modifier `modeles.toml`. Dans les deux cas, relancer le service.
+- **Clés d'API :** dans `.env`, jamais dans `modeles.toml`. Sans clé, un fournisseur est simplement ignoré.
+- **Fournisseurs prévus :** Gemini, Ollama, Groq, Mistral, OpenAI, OpenRouter, LM Studio. Pour tout autre service compatible avec l'API d'OpenAI, ajouter
+  trois lignes `[fournisseurs.xxx]`.
+- **Contexte donné au LLM** (longueur du texte, nombre de fiches, température, délai) : section `[contexte]` du même fichier.
+- **Changer d'embeddings** crée un nouvel index, rempli tout seul. L'ancien est gardé : revenir en arrière est immédiat.
+
+**Avant d'adopter un modèle, le mesurer :** `python -m outils.comparer_embeddings` pour les embeddings, `python -m outils.evaluer --llm` pour les LLM.
+
+| Modèle | Recherche complète, Recall@10 | Vecteurs seuls, Recall@10 | Vecteurs seuls, rang moyen (MRR) |
+|---|---|---|---|
+| `local:intfloat/multilingual-e5-small` | 0,975 | 0,900 | 0,873 |
+| `ollama:all-minilm` | 0,975 | 0,725 | 0,623 |
+| `local:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | 0,963 | 0,875 | 0,812 |
+
+Résultat indicatif sur 20 requêtes : `e5-small` est le meilleur quand les vecteurs travaillent seuls, donc on le garde.
+
+**Vie privée :** avec un fournisseur en ligne, le texte des annonces et les questions lui sont envoyés. Avec Ollama ou un modèle local, rien ne sort de l'ordinateur.
+
+---
+
+## 4. Intégrer dans le projet
+
+Le pôle IA est un **service à part**, que seul le backend appelle. L'écran ne lui parle jamais directement.
+
+```
+ Importateurs (Jennifer)                                       Écran (Steve)
+        │ annonces, événements                                      │  /api/v1/...
+        ▼                                                           ▼
+ Qualification C1 → C2  ───── fiches candidates ─────►   Backend + PostgreSQL (Luc)
+        ▲                                                   │   ▲              │
+        │ modèles choisis dans modeles.toml                 │   │              │ /v1/search  /v1/ask  /v1/recommend
+        │                                /internal/events   │   │ réponses     ▼
+        └──────────────  SERVICE IA (ce dépôt)  ◄───────────┘   └──────  embeddings · RAG · recommandation
+                                   ▲
+                          Évaluation C7 (Jaurès) : jeu de référence, rapports
+```
+
+### Étape 1 : lancer le service IA à côté du backend
+
+```
+AHEAD_BACKEND_URL=http://adresse-du-backend:8000      # dans .env du service IA
+AHEAD_INTERNAL_KEY=<le même secret des deux côtés>
+python -m uvicorn ahead.service:app --host 0.0.0.0 --port 8001
+```
+
+Sans `AHEAD_BACKEND_URL`, le service utilise les fichiers de `donnees/evenements/` : l'intégration peut commencer avant que la base soit prête.
+
+### Étape 2 : le backend expose ses événements (une route)
+
+`GET /internal/events?updated_since=<date>&limit=200&cursor=...` renvoie `{"items": [...], "next_cursor": null}`, au format
+[`contracts/event.schema.json`](ahead-ia/contracts/event.schema.json). Il faut inclure les événements **archivés**, sinon ils restent dans la recherche.
+Puis, à côté du service :
+
+```
+python -m outils.synchroniser --boucle 15       # toutes les 15 minutes
+```
+
+### Étape 3 : le backend relaie trois appels
+
+| Écran | Route du backend | Appelle | À faire côté backend |
+|---|---|---|---|
+| Catalogue, recherche | `GET /api/v1/events?q=` | `POST /v1/search` | relire les fiches en base ; ne pas transmettre `score` |
+| « Pour vous » | `POST /api/v1/recommendations/preview` | `POST /v1/recommend` | joindre `reasons` et `actions` à chaque fiche |
+| Assistant | `POST /api/v1/assistant/ask` | `POST /v1/ask` | afficher `citations` et signaler `unverified_cited` |
+
+**Le code complet à copier est dans [`outils/exemple_backend.py`](ahead-ia/outils/exemple_backend.py)** : environ 60 lignes utiles, avec la clé, les erreurs et la panne du service.
+
+### Étape 4 : les nouvelles annonces deviennent des fiches
+
+```
+python -m outils.qualifier annonces.jsonl --sortie fiches.jsonl --catalogue evenements_publies.jsonl
+```
+
+Le backend range ces fiches C2 dans sa file de validation. Rien n'est publié sans un humain, sauf avec `--auto-publication`.
+Les décisions des validateurs reviennent enrichir le jeu de référence avec `python -m outils.importer_decisions`.
+
+### Étape 5 : prouver que l'intégration marche
+
+```
+python -m outils.essai_integration
+```
+
+Cette commande lance un vrai backend d'exemple et le vrai service, puis vérifie huit échanges : synchronisation, clé refusée, recherche, recommandation, assistant,
+demande invalide, dépublication, panne du service. Une fois le vrai backend prêt, rejouer les mêmes appels sur son adresse.
+
+### Règles entre les pôles
+
+- Les formats sont dans [`contracts/`](ahead-ia/contracts/) (générés) et les exemples dans [`samples/`](ahead-ia/samples/).
+- Un contrat se change dans `ahead/contrats.py`, puis `python -m outils.exporter_contrats`, avec l'accord de Luc.
+- Une liste fermée (thèmes, types) se change avec l'accord du fondateur.
+- Lancer `python -m outils.verifier_tout --rapide` avant chaque envoi sur Git.
+
+**À décider avec Luc :** `ahead-ia/service.py` (Jennifer, 23 décembre) et `ahead/service.py` proposent tous deux `/v1/recommend`, avec deux formats
+d'appel différents. Le premier est plus simple ; le second suit le contrat C6 de l'Annexe B et contient aussi le RAG. Il ne faut en garder qu'un.
+
+---
+
+## 5. Qui fait quoi
+
+| Pôle | Responsable | Livre |
+|---|---|---|
+| IA : collecte, qualification, recommandation | **Jennifer** | importateurs, fiches C2, recommandations C6 |
+| IA : évaluation, embeddings, RAG | **Jaurès** | jeu de référence, rapports C7, service `/v1/embed`, `/v1/search`, `/v1/ask` |
+| Backend | Luc | PostgreSQL, API, événements publiés |
+| Écran | Steve | interface web |
+| Arbitrages | Leonel Djomatchoua | périmètre, listes fermées, validation |
+
+Élie ne fait plus partie du projet depuis décembre 2026 ; le pôle IA assure la collecte.
+
+**Les tâches de Jaurès dans le cahier des charges**
+
+| Tâche | Où | État |
+|---|---|---|
+| Service d'embeddings | `ahead/embeddings.py`, `/v1/embed` | Fait |
+| Choix du modèle d'embeddings, mesuré | `outils/comparer_embeddings.py` | Fait ; résultat indicatif |
+| Document RAG, index, synchronisation toutes les 15 min | `ahead/rag/`, `outils/synchroniser.py` | Fait |
+| Recherche hybride | `ahead/rag/recherche.py`, `/v1/search` | Fait |
+| Assistant qui cite ses sources ou dit qu'il ne sait pas | `ahead/rag/reponse.py`, `/v1/ask` | Fait |
+| Jeu de référence, 100 annonces ou plus | `evaluation/golden_set.jsonl` | 183 pré-remplies, **0 relue** |
+| Accord entre deux relecteurs | `outils/valider_golden.py --seconde`, `--accord` | Outil prêt, relectures à faire |
+| Rapport qualité en un seul script, erreurs classées par responsable | `outils/evaluer.py` | Fait |
+| Décisions des validateurs vers le jeu de référence | `outils/importer_decisions.py` | Fait |
+| Documentation | ce fichier et `docs/TESTS_ET_PREUVES.md` | Fait |
+
+**Les sources de données** (importateurs de Jennifer)
+
+| Script | Source | Remarque |
+|---|---|---|
+| `outils/importer_confs_tech.py` | Confs.tech | licence MIT |
+| `outils/importer_dev_events.py` | developers.events | 305 événements ; contenu sous licence CC BY-NC : **usage commercial à clarifier** |
+| `outils/importer_meetup.py` | Meetup | fichier vide pour l'instant ; conditions d'utilisation à vérifier |
+| `outils/importer_wikicfp.py` | WikiCFP | abandonné pour les dates, utile pour les appels à communications |
+
+Après un import : `python -m outils.synchroniser` met à jour le service.
+
+---
+
+## 6. Où en est-on
+
+État au 29 décembre 2026.
+
+- **Le code des deux parties IA marche** : 7 vérifications sur 7, 215 tests, couverture 92 %.
+- **La qualité n'est pas prouvée** : aucune ligne du jeu de référence n'a été relue. Le rapport conclut donc « no go ».
+- **Mesures indicatives sous le seuil :** champs obligatoires (0,898 pour 0,90), thèmes (F1 macro 0,469 pour 0,80), doublons (0,833 pour 0,90), citations de
+  l'assistant (0,952 pour 1,00).
+- **Recommandation :** 1 profil sur 5 est entièrement jugé (fondateur fintech : 1,00). Il reste 10 lignes à noter.
+
+**Ce qui attend une décision**
+
+1. Relire le jeu de référence, les recommandations et les réponses de l'assistant : toute l'équipe.
+2. Ajouter ou non un thème « Développement logiciel » : 66 des 99 conférences à venir de Confs.tech n'entrent dans aucun thème. Fondateur.
+3. Le format de `/v1/recommend` et de `/internal/events` : Luc et Jennifer.
+4. Le dépôt est **public**. Le passer en privé est prévu au cahier des charges (décision D9). Fondateur et Jennifer.
+
+**Non fait :** lecture des PDF et des images, passage à pgvector (l'interface est prête), hébergement en ligne.
+
+---
+
+## 7. Organisation du code
 
 ```
 ahead-ia/
-├── requirements.txt          dépendances Python (dont requests et beautifulsoup4 ajoutés le 23/12)
-├── .env.example              modèle du fichier des clés d'API (à copier en .env)
-├── contracts/                schémas JSON partagés avec les autres pôles (GÉNÉRÉS, ne pas éditer)
-│   ├── raw_announcement.schema.json   C1 : annonce brute
-│   ├── event_candidate.schema.json    C2 : fiche candidate (IA -> Luc)
-│   └── enums.json                     listes fermées (types, thèmes, statuts...)
+├── modeles.toml            QUEL MODÈLE pour quelle tâche
+├── .env.example            clés et réglages propres à chaque ordinateur (à copier en .env)
 ├── ahead/
-│   ├── contrats.py           source des contrats C1, C2 et du sous-ensemble C3
-│   ├── recommandation.py     moteur de pertinence (contrat C6)
-│   ├── enums.py              source des listes fermées
-│   └── schema.py             ancien format de fiche (provisoire, ne pas construire dessus)
-├── tests/                    tests automatiques (pytest)
-├── evaluation/
-│   ├── profils.yaml          profils types utilisés pour mesurer la recommandation
-│   └── jugements.csv         top 5 par profil, noté 1/0 par l'équipe (généré, puis rempli à la main)
-├── donnees/evenements/       événements au format C3 (Confs.tech + WikiCFP)
-│   ├── confs_tech.jsonl      55 conférences tech (Confs.tech, licence MIT)
-│   └── wikicfp.jsonl         conférences académiques et thématiques (WikiCFP) — généré
-├── donnees/reference/        catalogue de référence (ancien format, ne pas construire dessus)
-├── outils/
-│   ├── exporter_contrats.py        régénère contracts/ à partir de ahead/
-│   ├── importer_confs_tech.py      importe depuis Confs.tech (GitHub)
-│   ├── importer_wikicfp.py         importe depuis WikiCFP (scraping)   ← NOUVEAU
-│   ├── evaluer_recommandation.py   mesure le moteur sur les profils types
-│   └── verifier_reference.py       vérifie le catalogue de référence
-└── lecons/
-    └── demo_extraction.py    prototype : extraction avec preuve + vérification (Gemini)
+│   ├── contrats.py, enums.py     source unique des contrats et des listes fermées
+│   ├── modeles.py, llm.py        lecture des réglages ; seul accès aux LLM
+│   ├── embeddings.py             seul accès aux modèles d'embeddings
+│   ├── qualification/            C1 → C2 : tri, extraction, vérification, thèmes, doublons, routage
+│   ├── recommandation.py         moteur de pertinence et actions
+│   ├── rag/                      document, index, synchronisation, recherche, assistant
+│   ├── evaluation/               jeu de référence, métriques, rapport
+│   └── service.py                routes HTTP /v1/...
+├── service.py              première version du service de recommandation (Jennifer)
+├── contracts/  samples/    formats partagés (générés) et exemples conformes
+├── donnees/evenements/     événements des importateurs
+├── evaluation/             jeux de test, jugements, rapports (voir son README)
+├── outils/                 commandes : python -m outils.<nom>
+└── tests/                  tests automatiques
+docs/                       cahier des charges, annexes, TESTS_ET_PREUVES.md
 ```
 
-Les documents du projet sont dans [`docs/`](docs/) : étude de marché, architecture, cahier des charges, etc.
-
----
-
-## Installer et lancer
-
-Prérequis : Python 3.12 ou plus récent, Windows (adapter `.venv/bin/python` sous macOS/Linux).
-
-```powershell
-cd ahead-ia
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env      # puis coller votre clé API dans .env
-```
-
-Une clé gratuite Gemini s'obtient sur Google AI Studio. Le fichier `.env` ne doit **jamais** être
-envoyé sur Git (déjà exclu par `.gitignore`).
-
-Toutes les commandes se lancent **depuis le dossier `ahead-ia`** :
-
-```powershell
-# Lancer les tests
-.venv\Scripts\python.exe -m pytest
-
-# Collecter les conférences WikiCFP (~5-10 min, résultat dans donnees/evenements/wikicfp.jsonl)
-.venv\Scripts\python.exe -m outils.importer_wikicfp
-
-# Réimporter Confs.tech (après git clone du dépôt tech-conferences/conference-data)
-.venv\Scripts\python.exe -m outils.importer_confs_tech <dossier_du_clone>
-
-# Mesurer le moteur de pertinence (top 5 par profil, violations, temps)
-.venv\Scripts\python.exe -m outils.evaluer_recommandation
-
-# Régénérer les schémas JSON après modification de contrats.py ou enums.py
-.venv\Scripts\python.exe -m outils.exporter_contrats
-
-# Prototype d'extraction LLM (Gemini)
-.venv\Scripts\python.exe lecons\demo_extraction.py
-```
-
-Le dossier `.venv` est propre à chaque machine : ne pas le copier, le recréer avec les commandes
-ci-dessus.
-
----
-
-## Choix techniques
-
-- **LLM** : API d'un fournisseur (pas d'entraînement). MVP gratuit : Gemini (Google AI Studio),
-  avec Ollama en secours local. Choix final avec M. Leonel.
-- **Sorties structurées** : le LLM répond dans un format imposé (Pydantic) ; le code valide tout.
-- **Preuve par champ** : chaque valeur extraite est accompagnée de l'extrait du texte source ;
-  une valeur sans preuve est refusée par le code.
-- **Collecte sans LLM** : les importateurs (Confs.tech, WikiCFP) fonctionnent avec des règles
-  explicites (regex sur le titre, table pays→continent). Rapide, traçable, sans coût.
-- **Recommandation par règles explicables** : pas d'apprentissage automatique tant qu'il n'y a pas
-  de données de comportement. Chaque recommandation s'explique par des faits.
-- **Pas de framework IA** (LangChain…) : chaîne courte, chaque étape visible.
-  Bibliothèques : Pydantic, google-genai, requests, beautifulsoup4, pytest.
+**Choix techniques :** pas de framework d'IA (LangChain...), pour que chaque étape reste lisible ; une preuve par champ, contrôlée par le code ; recommandation par règles
+explicables, tant qu'il n'y a pas d'utilisateurs dont apprendre ; index local SQLite + numpy, remplaçable par pgvector.
