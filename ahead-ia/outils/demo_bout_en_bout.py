@@ -4,7 +4,7 @@ Démonstration complète : annonce brute -> C2 -> C3 -> index -> recherche -> qu
     python -m outils.demo_bout_en_bout             # sans Internet ni LLM (le modèle d'embeddings doit être téléchargé)
     python -m outils.demo_bout_en_bout --ecrire    # enregistre aussi les échanges dans samples/
 
-Les trois annonces sont réelles sauf la première (exemple fictif de l'Annexe B). La validation humaine et le backend
+Trois annonces : l'exemple fictif de l'Annexe B, une vraie conférence de Confs.tech (licence MIT), une publicité fictive. La validation humaine et le backend
 de Luc sont SIMULÉS ; tout le reste est le vrai code, appelé par HTTP comme le fera Luc.
 La date du jour est figée pour que la démonstration donne toujours le même résultat.
 """

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "raw_id": "7b0c9a11-2d3e-4f50-8a61-9b7c5d4e3f21",
+  "source_id": "src_fictive_boutique",
+  "source_url": "https://example-boutique.org/promo",
+  "canonical_url": null,
+  "access_method": "html",
+  "collected_at": "2026-11-08T06:02:11Z",
+  "http_status": 200,
+  "language": "fr",
+  "raw_title": "Promo de la semaine",
+  "raw_text": "Promo de la semaine : -20 % sur tous les ordinateurs portables dans nos boutiques. Livraison offerte.",
+  "structured_data": null,
+  "raw_html_ref": null,
+  "attachments": [],
+  "content_hash": "sha256:exemple-fictif-2",
+  "previous_raw_id": null,
+  "collector_version": "official_sites@0.3.1",
+  "robots_allowed": true
+}

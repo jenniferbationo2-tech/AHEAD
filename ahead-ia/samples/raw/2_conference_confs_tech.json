@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "raw_id": "8a21aef9-738b-5476-a842-e4bf2eb2aa15",
+  "source_id": "src_confs_tech",
+  "source_url": "https://github.com/tech-conferences/conference-data",
+  "canonical_url": null,
+  "access_method": "json_file",
+  "collected_at": "2026-12-24T00:23:18Z",
+  "http_status": null,
+  "language": null,
+  "raw_title": "AI Conf Asia",
+  "raw_text": null,
+  "structured_data": {
+    "name": "AI Conf Asia",
+    "url": "https://aiconf.asia",
+    "startDate": "2027-01-09",
+    "endDate": "2027-01-10",
+    "city": "Kathmandu",
+    "country": "Nepal",
+    "online": false,
+    "locales": "EN,NE",
+    "cfpEndDate": "2026-11-01"
+  },
+  "raw_html_ref": null,
+  "attachments": [],
+  "content_hash": "sha256:57f71a6ad054ee5714b5fb742dda7ca3ac20336620c326e36f5d15e2ddd0a23d",
+  "previous_raw_id": null,
+  "collector_version": "construire_golden@1.0.0",
+  "robots_allowed": true
+}
