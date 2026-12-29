@@ -45,9 +45,19 @@ Toutes les commandes suivantes se lancent depuis `ahead-ia`, environnement activ
 
 | Problème | Solution |
 |---|---|
-| `CERTIFICATE_VERIFY_FAILED` | Un antivirus (Avast...) remplace les certificats. Refaire `pip install --upgrade pip`, puis réessayer. Ne pas désactiver la vérification. |
+| `CERTIFICATE_VERIFY_FAILED` pendant l'installation | Un antivirus (Avast...) remplace les certificats et le `pip` livré avec Python ne le sait pas. Voir juste en dessous. |
 | `Activate.ps1` est bloqué | `Set-ExecutionPolicy -Scope Process RemoteSigned`, ou écrire `.venv\Scripts\python.exe` à la place de `python`. |
 | Accents illisibles dans le terminal | `$env:PYTHONIOENCODING="utf-8"` |
+
+**Certificats refusés sous Windows :** installer un `pip` récent avec le programme officiel, puis reprendre à `pip install -r requirements.txt`.
+La vérification des certificats reste active ; ne la désactivez pas.
+
+```powershell
+curl.exe -L https://bootstrap.pypa.io/get-pip.py -o get-pip.py
+.venv\Scripts\python.exe get-pip.py
+del get-pip.py
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
 ---
 
