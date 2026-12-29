@@ -19,6 +19,7 @@ from ahead.enums import DatePrecision, EventFormat, EventType, Theme
 
 GOLDEN = RACINE / "evaluation" / "golden_set.jsonl"
 ANNONCES = RACINE / "evaluation" / "annonces_c1.jsonl"
+SECONDE = RACINE / "evaluation" / "seconde_relecture.jsonl"
 TAGS_OBLIGATOIRES = ["date_missing", "date_approximate", "ambiguous", "duplicate", "bad_format", "contradiction",
                      "out_of_scope", "cancelled_or_postponed"]
 
@@ -80,8 +81,28 @@ def ecrire(lignes: list[LigneGolden], chemin: Path = GOLDEN) -> None:
 
 
 def lire_annonces(chemin: Path = ANNONCES) -> dict[UUID, RawAnnouncement]:
+    """Vide si le fichier manque : il n'est pas dans le dépôt public (voir outils/reconstruire_annonces.py)."""
+    if not chemin.exists():
+        return {}
     annonces = (RawAnnouncement.model_validate_json(l) for l in chemin.read_text(encoding="utf-8").splitlines() if l.strip())
     return {a.raw_id: a for a in annonces}
+
+
+def accord(premieres: list[LigneGolden], secondes: list[LigneGolden]) -> dict[str, Any]:
+    """Part des réponses identiques entre deux relectures indépendantes (cahier des charges §13.1)."""
+    par_id, egaux, total, desaccords = {l.raw_id: l for l in premieres if l.annotation == "validated"}, 0, 0, []
+    communes = [(par_id[s.raw_id], s) for s in secondes if s.raw_id in par_id]
+    for a, b in communes:
+        paires = [(n, getattr(a.expected, n), getattr(b.expected, n)) for n in ("is_event", "event_type")]
+        paires.append(("themes", set(a.expected.themes or []), set(b.expected.themes or [])))
+        paires += [(n, getattr(a.expected.fields, n), getattr(b.expected.fields, n))
+                   for n in a.expected.fields.model_fields_set & b.expected.fields.model_fields_set]
+        for nom, x, y in paires:
+            total += 1
+            egaux += x == y
+            if x != y:
+                desaccords.append({"raw_id": str(a.raw_id), "champ": nom, "premier": str(x), "second": str(y)})
+    return {"annonces_communes": len(communes), "accord": egaux / total if total else None, "desaccords": desaccords}
 
 
 def bilan(lignes: list[LigneGolden]) -> dict[str, Any]:

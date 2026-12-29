@@ -1,0 +1,76 @@
+# ══════════════════════════════════════════════════════════════════════
+# Quel modèle pour quelle tâche ? C'est ICI, et nulle part ailleurs dans le code.
+#
+#   Un modèle s'écrit   "fournisseur:nom_du_modele"   ex. "ollama:llama3.2:3b"
+#   Une liste = ordre d'essai : si le premier est absent ou en panne, on passe au suivant.
+#   []  = pas de LLM pour cette tâche ; la chaîne continue avec ses règles.
+#
+# Voir l'état :            python -m outils.modeles
+# Changer sans toucher à ce fichier (écrit dans .env, propre à votre ordinateur) :
+#                          python -m outils.modeles choisir extraction ollama:llama3.1
+# Les clés d'API vont dans .env, jamais ici.
+# ══════════════════════════════════════════════════════════════════════
+
+[llm]
+defaut     = ["gemini:gemini-flash-latest", "ollama:llama3.2:3b"]
+# Une tâche absente ou en commentaire utilise « defaut ».
+# tri        = ["ollama:llama3.2:3b"]            # est-ce un événement ?
+# extraction = ["groq:llama-3.3-70b-versatile"]  # texte libre -> champs structurés, avec preuves
+resume     = []                                  # « pourquoi c'est important » (2 phrases) ; vide = champ laissé vide
+redaction  = ["gemini:gemini-flash-latest"]      # réponses de l'assistant (RAG) ; un modèle local sur processeur est trop lent (> 8 s)
+
+[embeddings]
+modele = "local:intfloat/multilingual-e5-small"
+# Autres choix : "local:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "local:BAAI/bge-m3",
+#                "ollama:nomic-embed-text", "gemini:gemini-embedding-001", "openai:text-embedding-3-small"
+# Chaque modèle a son propre index : on peut changer puis revenir sans rien perdre.
+
+# Similarité à partir de laquelle deux titres sont signalés comme doublons possibles.
+# Elle dépend du modèle : la mesurer avec  python -m outils.comparer_embeddings
+[embeddings.seuils_doublons]
+defaut = 0.95
+"intfloat/multilingual-e5-small" = 0.95
+
+# Ce qu'on donne au LLM, et combien de temps on l'attend.
+[contexte]
+temperature            = 0
+texte_max_caracteres   = 4000   # longueur d'annonce envoyée pour l'extraction
+fiches_max             = 5      # nombre de fiches données à l'assistant
+reponse_max_tokens     = 900
+delai_s                = 120    # tri, extraction, résumé (traitement par lots)
+delai_redaction_s      = 7      # assistant : au-delà, réponse assemblée par le code
+
+# Fournisseurs. type = "gemini", "ollama", ou "openai" pour tout service compatible avec l'API d'OpenAI.
+# Pour en ajouter un : une section de plus ici, sa clé dans .env. Aucun code à écrire.
+[fournisseurs.gemini]
+type = "gemini"
+cle  = "GEMINI_API_KEY"
+url  = "https://generativelanguage.googleapis.com/v1beta/openai"   # utilisée pour les embeddings
+
+[fournisseurs.ollama]
+type = "ollama"
+url  = "http://localhost:11434"
+
+[fournisseurs.groq]
+type = "openai"
+url  = "https://api.groq.com/openai/v1"
+cle  = "GROQ_API_KEY"
+
+[fournisseurs.mistral]
+type = "openai"
+url  = "https://api.mistral.ai/v1"
+cle  = "MISTRAL_API_KEY"
+
+[fournisseurs.openai]
+type = "openai"
+url  = "https://api.openai.com/v1"
+cle  = "OPENAI_API_KEY"
+
+[fournisseurs.openrouter]          # donne accès à de nombreux modèles, dont Claude
+type = "openai"
+url  = "https://openrouter.ai/api/v1"
+cle  = "OPENROUTER_API_KEY"
+
+[fournisseurs.lmstudio]            # autre serveur local, sans clé
+type = "openai"
+url  = "http://localhost:1234/v1"

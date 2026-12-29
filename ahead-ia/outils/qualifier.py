@@ -19,8 +19,7 @@ from pydantic import ValidationError
 from ahead.config import RACINE
 from ahead.contrats import Evenement, RawAnnouncement
 from ahead.embeddings import embedder_par_defaut
-from ahead.llm import llm_par_defaut
-from ahead.qualification.orchestrateur import Chaine
+from ahead.qualification.orchestrateur import Chaine, llms_de_la_chaine
 from ahead.qualification.verification import joindre_http
 
 
@@ -38,7 +37,7 @@ def main():
     texte = a.fichier.read_text(encoding="utf-8-sig")
     entrees = [l for l in texte.splitlines() if l.strip()] if a.fichier.suffix == ".jsonl" else [texte]
     catalogue = [Evenement.model_validate_json(l) for l in a.catalogue.read_text(encoding="utf-8").splitlines() if l.strip()] if a.catalogue else []
-    chaine = Chaine(embedder=embedder_par_defaut(), llm=None if a.sans_llm else llm_par_defaut(), catalogue=catalogue,
+    chaine = Chaine(embedder=embedder_par_defaut(), **({} if a.sans_llm else llms_de_la_chaine()), catalogue=catalogue,
                     joindre=None if a.sans_reseau else joindre_http, auto_publication=a.auto_publication, aujourd_hui=lambda: a.date)
     schema = json.loads((RACINE / "contracts" / "event_candidate.schema.json").read_text(encoding="utf-8"))
     valideur = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())

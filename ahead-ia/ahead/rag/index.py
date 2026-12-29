@@ -55,6 +55,15 @@ def respecte_filtres(doc: RagDocument, f: Filtres) -> bool:
             and (not f.verification_status or m.verification_status in f.verification_status))
 
 
+def evenements_enregistres(chemin: Path) -> list[Evenement]:
+    """Les événements d'un index construit avec un autre modèle : les vecteurs ne servent plus, les fiches oui."""
+    db = sqlite3.connect(f"file:{chemin.as_posix()}?mode=ro", uri=True)
+    try:
+        return [Evenement.model_validate_json(e) for e, in db.execute("SELECT evenement FROM chunks")]
+    finally:
+        db.close()
+
+
 class IndexSQLite:
     def __init__(self, chemin: str | Path = ":memory:", modele: str = "", dimension: int = 384):
         if str(chemin) != ":memory:":

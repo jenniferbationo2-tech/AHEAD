@@ -53,12 +53,12 @@ def _erreur(type_: str, responsable: str, raw_id, detail: str) -> dict[str, str]
     return {"type": type_, "owner": responsable, "raw_id": str(raw_id), "detail": detail}
 
 
-def mesurer_chaine(lignes: list[LigneGolden], annonces: dict, embedder: Embedder, llm=None) -> tuple[dict[str, Any], list[dict]]:
+def mesurer_chaine(lignes: list[LigneGolden], annonces: dict, embedder: Embedder, llms: dict | None = None) -> tuple[dict[str, Any], list[dict]]:
     """Qualification complète. L'annonce est traitée comme si on était le jour de sa collecte."""
     from outils.simulateur_luc import NonPubliable, publier
     if not lignes:
         return {}, []
-    chaine = Chaine(embedder=embedder, llm=llm)
+    chaine = Chaine(embedder=embedder, **(llms or {}))
     fiches, erreurs, durees, id_vers_raw = {}, [], [], {}
     for ligne in lignes:
         raw = annonces[ligne.raw_id]

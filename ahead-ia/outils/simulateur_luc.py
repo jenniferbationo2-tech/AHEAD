@@ -37,6 +37,7 @@ def publier(fiche: EventCandidate, raw: RawAnnouncement, validateur: str | None 
         event_type=fiche.classification.event_type.value, themes=[t.code for t in fiche.classification.themes],
         continent="online" if en_ligne else CONTINENT_DU_PAYS.get(v["country_code"] or ""),
         organizers=fiche.fields.organizers.value or [], short_description=fiche.generated.short_description,
+        why_important=fiche.generated.why_important,
         speakers=[s.model_dump() for s in fiche.fields.speakers.value or []], series_id=fiche.dedup.series_id,
         event_status=fiche.fields.event_status.value or "scheduled",
         verification_status="verified" if validateur else "unverified", validated_by=validateur,

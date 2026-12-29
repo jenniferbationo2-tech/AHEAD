@@ -315,6 +315,34 @@ class Evenement(Strict):
     updated_at: datetime | None = None
 
 
+class Changement(Strict):
+    field: str
+    before: Any = None
+    after: Any = None
+    reason: str | None = None
+
+
+class DecisionValidation(Strict):
+    """Décision humaine enregistrée par Luc (Annexe B §5.2). Elle enrichit le jeu de référence."""
+    decision_id: str
+    candidate_id: str
+    action: Literal["validate", "correct", "merge", "reject"]
+    changes: list[Changement] = []
+    author: str = Field(min_length=1)
+    decided_at: datetime
+    resulting_event_id: UUID | None = None
+    merged_into_event_id: UUID | None = None
+    reason: str | None = None
+
+    @model_validator(mode="after")
+    def details_obligatoires(self):
+        if self.action == "reject" and not self.reason:
+            raise ValueError("un rejet doit donner sa raison")
+        if self.action == "merge" and not self.merged_into_event_id:
+            raise ValueError("une fusion doit donner merged_into_event_id")
+        return self
+
+
 # ════════════════════════════════════════════════════════════════════
 # C4 — le document RAG (Annexe A §7.6) et les routes du service (Annexe A §8)
 # ════════════════════════════════════════════════════════════════════

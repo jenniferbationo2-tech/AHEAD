@@ -3,7 +3,7 @@ import httpx
 import pytest
 
 from ahead import llm as module
-from ahead.llm import FauxLLM, LLMEnChaine, LLMIndisponible, OllamaLLM, encadrer, lire_json, llm_par_defaut
+from ahead.llm import FauxLLM, LLMEnChaine, LLMIndisponible, OllamaLLM, encadrer, lire_json
 
 
 def test_secours_quand_le_premier_tombe():
@@ -13,7 +13,7 @@ def test_secours_quand_le_premier_tombe():
         LLMEnChaine([FauxLLM(LLMIndisponible("quota"))]).generer_json("", "", {})
 
 
-@pytest.mark.parametrize("texte", ["", None, "pas du json", "[1, 2]", '{"a": '])
+@pytest.mark.parametrize("texte", ["", None, "pas du json", "[1, 2]", '{"a": ', "```json\n[1]\n```"])
 def test_mauvais_json(texte):
     with pytest.raises(LLMIndisponible):
         lire_json(texte)
@@ -28,12 +28,12 @@ def test_ollama_en_erreur(monkeypatch, reponse):
     reponse.request = httpx.Request("POST", "http://localhost")
     monkeypatch.setattr(httpx, "post", lambda *a, **k: reponse)
     with pytest.raises(LLMIndisponible):
-        OllamaLLM("x").generer_json("", "", {})
+        OllamaLLM("x", "http://localhost:11434", 5).generer_json("", "", {})
 
 
 def test_gemini_sans_fuite_de_cle(monkeypatch):
     """Configuration acceptée par la bibliothèque, et erreur convertie sans jamais citer la clé."""
-    g = module.GeminiLLM("cle-secrete", "gemini-test")
+    g = module.GeminiLLM("gemini-test", "cle-secrete", 5)
     vu = {}
 
     def appel(**kw):
@@ -43,15 +43,3 @@ def test_gemini_sans_fuite_de_cle(monkeypatch):
     with pytest.raises(LLMIndisponible) as e:
         g.generer_json("consignes", "texte", {"type": "object"})
     assert "cle-secrete" not in str(e.value) and "<donnees>" in vu["contents"]
-
-
-def test_reglages(monkeypatch):
-    monkeypatch.setattr(module, "charger_env", lambda: None)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setenv("AHEAD_LLM", "aucun")
-    assert llm_par_defaut() is None
-    monkeypatch.setenv("AHEAD_LLM", "auto")
-    assert llm_par_defaut().nom == "llama3.2:3b"
-    monkeypatch.setenv("AHEAD_LLM", "autre")
-    with pytest.raises(ValueError):
-        llm_par_defaut()

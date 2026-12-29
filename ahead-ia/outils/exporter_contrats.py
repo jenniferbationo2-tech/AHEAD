@@ -25,6 +25,7 @@ SCHEMAS = {
     "raw_announcement": c.RawAnnouncement,
     "event_candidate": c.EventCandidate,
     "event": c.Evenement,
+    "validation_decision": c.DecisionValidation,
     "rag_document": c.RagDocument,
     "embed_request": c.DemandeEmbed,
     "embed_response": c.ReponseEmbed,

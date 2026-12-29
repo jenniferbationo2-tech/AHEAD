@@ -6,10 +6,13 @@ Le service HTTP du pôle IA : une seule application pour les routes de Jaurès (
 Le frontend ne l'appelle jamais : Steve -> API de Luc -> ce service, avec l'en-tête X-Internal-Key.
 """
 import hmac
+import json
+import re
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Callable
+from pathlib import Path
+from typing import Any, Callable
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request
@@ -19,8 +22,9 @@ from fastapi.responses import JSONResponse
 from ahead import contrats as c
 from ahead.config import RACINE, charger_env, reglage
 from ahead.embeddings import Embedder, embedder_par_defaut
-from ahead.llm import LLM, GeminiLLM, llm_par_defaut
-from ahead.rag.index import IndexSQLite, IndexVectoriel
+from ahead.llm import LLM, llm_pour
+from ahead.modeles import TACHES, modeles_llm
+from ahead.rag.index import IndexSQLite, IndexVectoriel, evenements_enregistres
 from ahead.rag.recherche import rechercher
 from ahead.rag.reponse import Assistant
 from ahead.rag.synchro import SourceBackend, SourceEvenements, SourceIndisponible, indexer
@@ -38,18 +42,42 @@ class Moteurs:
     aujourd_hui: Callable[[], date] = field(default=date.today)
 
 
+DOSSIER_INDEX = RACINE / "donnees" / "index"
+DOSSIER_EVENEMENTS = RACINE / "donnees" / "evenements"
+
+
+def evenements_locaux(dossier: Path = DOSSIER_EVENEMENTS) -> list[dict[str, Any]]:
+    """Les fichiers des importateurs, en attendant la base de Luc. Une ligne illisible est passée à indexer(), qui la refuse."""
+    lignes = (l for f in sorted(dossier.glob("*.jsonl")) for l in f.read_text(encoding="utf-8").splitlines() if l.strip())
+    evenements = []
+    for l in lignes:
+        try:
+            evenements.append(json.loads(l))
+        except ValueError:
+            evenements.append({"event_id": "ligne illisible"})
+    return evenements
+
+
+def ouvrir_index(embedder: Embedder, dossier: Path = DOSSIER_INDEX) -> IndexSQLite:
+    """Un fichier par modèle : changer de modèle ne détruit rien, y revenir est immédiat.
+    Un index neuf est rempli avec les événements de l'index le plus récent d'un autre modèle, s'il y en a un."""
+    nom = re.sub(r"[^a-z0-9]+", "-", f"{embedder.nom}-{embedder.dimension}".lower()).strip("-")
+    chemin = dossier / f"{nom}.sqlite"
+    index = IndexSQLite(chemin, embedder.nom, embedder.dimension)
+    autres = sorted((f for f in dossier.glob("*.sqlite") if f != chemin), key=lambda f: f.stat().st_mtime, reverse=True)
+    if not index.nombre() and autres:
+        indexer(evenements_enregistres(autres[0]), index, embedder)
+    return index
+
+
 def moteurs_par_defaut() -> Moteurs:
     charger_env()
     embedder = embedder_par_defaut()
-    chemin = reglage("AHEAD_INDEX", str(RACINE / "donnees" / "index" / "rag.sqlite"))
+    index = ouvrir_index(embedder, Path(reglage("AHEAD_INDEX", str(DOSSIER_INDEX))))
     backend, cle = reglage("AHEAD_BACKEND_URL"), reglage("AHEAD_INTERNAL_KEY")
-    # Rédaction par LLM : « auto » = seulement avec Gemini. Un modèle local sur processeur dépasse les 8 s du MVP.
-    choix, llm = reglage("AHEAD_ASK_LLM", "auto").lower(), None
-    if choix == "oui":
-        llm = llm_par_defaut()
-    elif choix == "auto" and reglage("GEMINI_API_KEY") and reglage("AHEAD_LLM", "auto") in ("auto", "gemini"):
-        llm = GeminiLLM(reglage("GEMINI_API_KEY"), reglage("AHEAD_GEMINI_MODELE", "gemini-flash-latest"), delai_s=7)
-    return Moteurs(embedder=embedder, index=IndexSQLite(chemin, embedder.nom, embedder.dimension), llm=llm,
+    if not backend and not index.nombre():      # pas encore de backend : le service est utile dès le premier lancement
+        indexer(evenements_locaux(), index, embedder)
+    return Moteurs(embedder=embedder, index=index, llm=llm_pour("redaction"),
                    source=SourceBackend(backend, cle) if backend else None, cle=cle)
 
 
@@ -98,6 +126,18 @@ def creer_app(moteurs: Moteurs | None = None) -> FastAPI:
         return {"status": "ok", "embedding_model": moteurs.embedder.nom, "embedding_dim": moteurs.embedder.dimension,
                 "chunks": moteurs.index.nombre(), "llm": moteurs.llm.nom if moteurs.llm else None,
                 "recommendation_model": VERSION_MODELE, "schema_version": c.SCHEMA_VERSION}
+
+    @app.get("/v1/models")
+    def modeles(moteurs: Moteurs = Depends(autorise)):
+        """Les modèles actifs. Pour en changer : modeles.toml ou .env, puis relancer le service."""
+        return {"embeddings": {"model": moteurs.embedder.nom, "dim": moteurs.embedder.dimension},
+                "llm": {t: [str(a) for a in modeles_llm(t)] for t in TACHES},
+                "answers_written_by": moteurs.llm.nom if moteurs.llm else "code (aucun LLM)"}
+
+    @app.post("/v1/reload")
+    def recharger(moteurs: Moteurs = Depends(autorise)) -> c.ReponseIndex:
+        """Relit donnees/evenements/*.jsonl, après un importateur. Provisoire, en attendant le backend de Luc."""
+        return indexer(evenements_locaux(), moteurs.index, moteurs.embedder)
 
     @app.post("/v1/embed")
     def embed(demande: c.DemandeEmbed, moteurs: Moteurs = Depends(autorise)) -> c.ReponseEmbed:

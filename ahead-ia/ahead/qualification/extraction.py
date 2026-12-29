@@ -11,6 +11,7 @@ from typing import Any
 
 from ahead.contrats import Champ, Fields
 from ahead.llm import LLM, LLMIndisponible
+from ahead.modeles import contexte
 from ahead.qualification.dates import trouver_dates
 from ahead.qualification.regles import date_de_l_evenement, extraire_regles
 from ahead.qualification.source import SourceAnnonce, champ, retirer_sans_preuve
@@ -77,7 +78,7 @@ def completer_par_llm(champs: Fields, source: SourceAnnonce, llm: LLM) -> tuple[
     """Demande au LLM les seuls champs vides. Renvoie aussi les propositions refusées par le code."""
     correspond = {"country": "country_code", "organizer": "organizers"}
     vides = [n for n in CHAMPS_LLM if getattr(champs, correspond.get(n, n)).value is None]
-    reponse = llm.generer_json(_consignes(vides), source.texte[:4000], _schema(vides))
+    reponse = llm.generer_json(_consignes(vides), source.texte[:contexte("texte_max_caracteres")], _schema(vides))
     ajouts, refus = {}, []
     for nom in vides:
         r = reponse.get(nom)

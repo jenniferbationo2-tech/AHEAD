@@ -11,10 +11,10 @@ from urllib.parse import urlparse
 
 from ahead.contrats import Dedup, DedupMatch, Evenement, Fields
 from ahead.embeddings import Embedder
+from ahead.modeles import seuil_doublons
 from ahead.referentiels import meme_nom_de_ville
 from ahead.texte import titre_normalise
 
-SEUIL_SEMANTIQUE = 0.95   # cosinus e5 entre deux titres : à 0,93, « DevOpsCon Berlin » = « IT Security Summit Berlin »
 _VIDES = {"the", "conference", "conf", "summit", "of", "on", "and", "in", "for", "de", "la", "le", "et"}
 
 
@@ -49,7 +49,10 @@ def _proches(t1: str, t2: str) -> bool:
     return bool(a and b) and (a <= b or b <= a) and len(a & b) >= min(2, len(a), len(b))
 
 
-def dedoublonner(champs: Fields, catalogue: list[Evenement], embedder: Embedder | None = None) -> Dedup:
+def dedoublonner(champs: Fields, catalogue: list[Evenement], embedder: Embedder | None = None,
+                 seuil: float | None = None) -> Dedup:
+    if seuil is None:
+        seuil = seuil_doublons(embedder.nom if embedder else "")   # propre à chaque modèle : voir modeles.toml
     titre, debut, fin = champs.title.value, champs.start_date.value, champs.end_date.value
     if not titre:
         return Dedup()
@@ -84,7 +87,7 @@ def dedoublonner(champs: Fields, catalogue: list[Evenement], embedder: Embedder 
     if voisins and embedder and not sures:
         vecteurs = embedder.encoder([titre] + [e.title for e in voisins], "passage")
         for e, note in zip(voisins, vecteurs[1:] @ vecteurs[0]):
-            if note >= SEUIL_SEMANTIQUE:
+            if note >= seuil:
                 possibles.append(DedupMatch(event_id=e.event_id, similarity=min(1, round(float(note), 3)), method="embedding"))
     if sures:
         return Dedup(status="duplicate", matches=sures, series_id=series)

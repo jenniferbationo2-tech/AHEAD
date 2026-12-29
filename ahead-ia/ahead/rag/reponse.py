@@ -16,6 +16,7 @@ from ahead.contrats import DemandeQuestion, Evenement, Filtres, RagDocument, Rep
 from ahead.embeddings import Embedder
 from ahead.enums import EVENT_FORMATS, EVENT_TYPES, THEMES
 from ahead.llm import LLM, LLMIndisponible
+from ahead.modeles import contexte
 from ahead.qualification.securite import injections
 from ahead.rag.document import LIBELLES_STATUT, citation, sans_coordonnees
 from ahead.rag.index import IndexVectoriel, filtres_par_defaut
@@ -25,7 +26,6 @@ from ahead.referentiels import NOM_PAYS_FR, sans_accents
 from ahead.texte import date_en_lettres, mots, periode_en_lettres, titre_normalise
 
 REFUS = "Je ne trouve pas cela dans AHEAD."
-MAX_FICHES = 5
 
 
 def _lieu(e: Evenement) -> str | None:
@@ -196,7 +196,7 @@ class Assistant:
                 return finir(f"{REFUS} La fiche « {docs[0][1].title} » existe, mais ne précise pas : {', '.join(inconnus)}.")
             if inconnus:
                 alertes.append("missing_in_source: " + ", ".join(inconnus))
-        docs = docs[:MAX_FICHES]
+        docs = docs[:contexte("fiches_max")]
         if self.llm:
             try:
                 redige = self._rediger(question, docs, alertes)
@@ -208,9 +208,9 @@ class Assistant:
 
     def _chercher(self, question, compris: QuestionComprise, demande, aujourd_hui, alertes):
         filtres = filtres_par_defaut(compris.filtres, aujourd_hui)
-        contexte = demande.user_context
-        if contexte and contexte.themes and not filtres.themes:
-            filtres = filtres.model_copy(update={"themes": contexte.themes})
+        profil = demande.user_context
+        if profil and profil.themes and not filtres.themes:
+            filtres = filtres.model_copy(update={"themes": profil.themes})
         docs = [self.index.lire(c) for c, _ in hybride(question, filtres, self.index, self.embedder, 8)]
         if compris.reste:
             # Mots que les filtres n'expliquent pas (« quantique », « Batman »...) : une fiche doit les contenir.
@@ -221,7 +221,7 @@ class Assistant:
                 alertes.append("not_checked: " + ", ".join(compris.reste))
             else:
                 return []
-        return sorted(docs[:MAX_FICHES], key=lambda d: d[1].start_date)
+        return sorted(docs[:contexte("fiches_max")], key=lambda d: d[1].start_date)
 
     def _assembler(self, docs, faits, alertes):
         phrases, champs = [], []
