@@ -85,11 +85,12 @@ def test_sans_cle_le_fournisseur_est_ignore(monkeypatch):
 
 
 def test_modele_qui_refuse_une_option(monkeypatch):
-    """HTTP 400 : second essai sans temperature ni response_format."""
+    """HTTP 400 : schéma strict, puis JSON simple, puis aucune option."""
     def reponse(url, corps, _):
         return httpx.Response(400) if "temperature" in corps else httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
     appels = repondre(monkeypatch, reponse)
-    assert creer_llm(Adresse("lmstudio", "x"), 5).generer_json("", "", {}) == {} and len(appels) == 2
+    assert creer_llm(Adresse("lmstudio", "x"), 5).generer_json("", "", {}) == {} and len(appels) == 3
+    assert appels[0][1]["response_format"]["type"] == "json_schema"
 
 
 # ── Embeddings ──────────────────────────────────────────────────────

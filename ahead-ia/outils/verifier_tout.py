@@ -57,7 +57,7 @@ def main():
     rapide = p.parse_args().rapide
     sys.stdout.reconfigure(encoding="utf-8")
     # Pas de LLM ni de vérification de mise à jour du modèle : la vérification se rejoue sans Internet.
-    env = os.environ | {"PYTHONIOENCODING": "utf-8", "AHEAD_LLM": "aucun", "AHEAD_EMBEDDER": "faux" if rapide else "e5"}
+    env = os.environ | {"PYTHONIOENCODING": "utf-8", "AHEAD_LLM": "aucun"} | ({"AHEAD_EMBEDDER": "faux"} if rapide else {})
     etapes = {
         "Tests unitaires et couverture": lambda: lancer(["-m", "pytest", "-q", "-n", "4", "--cov=ahead", "--cov-fail-under=60", "--cov-report=term"], env),
         "Contrats générés à jour": contrats_a_jour,

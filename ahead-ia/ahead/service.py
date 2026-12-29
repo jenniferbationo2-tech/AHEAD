@@ -49,13 +49,14 @@ DOSSIER_EVENEMENTS = RACINE / "donnees" / "evenements"
 def evenements_locaux(dossier: Path = DOSSIER_EVENEMENTS) -> list[dict[str, Any]]:
     """Les fichiers des importateurs, en attendant la base de Luc. Une ligne illisible est passée à indexer(), qui la refuse."""
     lignes = (l for f in sorted(dossier.glob("*.jsonl")) for l in f.read_text(encoding="utf-8").splitlines() if l.strip())
-    evenements = []
-    for l in lignes:
+    par_id: dict[str, dict[str, Any]] = {}
+    for n, l in enumerate(lignes):
         try:
-            evenements.append(json.loads(l))
+            e = json.loads(l)
         except ValueError:
-            evenements.append({"event_id": "ligne illisible"})
-    return evenements
+            e = {"event_id": f"ligne illisible n° {n + 1}"}
+        par_id.setdefault(str(e.get("event_id")), e)    # même identifiant dans deux sources : la première gagne
+    return list(par_id.values())
 
 
 def ouvrir_index(embedder: Embedder, dossier: Path = DOSSIER_INDEX) -> IndexSQLite:

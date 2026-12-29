@@ -111,18 +111,24 @@ class OpenAICompatibleLLM:
         self.nom, self._modele, self._url, self._cle, self._delai = f"{nom}:{modele}", modele, url, cle, delai_s
 
     def generer_json(self, consignes, contenu, schema):
-        # Le schéma est aussi écrit dans la consigne : tous les services n'appliquent pas response_format.
-        consignes = f"{consignes}\nRéponds uniquement par un objet JSON conforme à ce schéma : {json.dumps(schema, ensure_ascii=False)}"
-        corps = {"model": self._modele, "messages": _messages(consignes, contenu), "temperature": contexte("temperature"),
-                 "response_format": {"type": "json_object"}}
-        route = f"{self._url}/chat/completions"
-        try:
-            r = _poster(self.nom, route, corps, self._cle, self._delai)
-        except LLMIndisponible as e:
-            if "HTTP 400" not in str(e):
-                raise
-            # Un modèle peut refuser temperature ou response_format : second essai avec le strict minimum.
-            r = _poster(self.nom, route, {k: corps[k] for k in ("model", "messages")}, self._cle, self._delai)
+        base = {"model": self._modele, "messages": _messages(consignes, contenu)}
+        ecrit = (f"{consignes}\nRéponds par un objet JSON rempli avec les vraies valeurs (ne recopie pas le schéma). "
+                 f"Schéma : {json.dumps(schema, ensure_ascii=False)}")
+        sans_garantie = {"model": self._modele, "messages": _messages(ecrit, contenu)}
+        # Du plus strict au plus simple : un service ou un modèle peut refuser une option (HTTP 400 ou 422).
+        essais = [
+            base | {"temperature": contexte("temperature"),
+                    "response_format": {"type": "json_schema", "json_schema": {"name": "reponse", "schema": schema}}},
+            sans_garantie | {"temperature": contexte("temperature"), "response_format": {"type": "json_object"}},
+            sans_garantie,
+        ]
+        for n, corps in enumerate(essais, 1):
+            try:
+                r = _poster(self.nom, f"{self._url}/chat/completions", corps, self._cle, self._delai)
+                break
+            except LLMIndisponible as e:
+                if n == len(essais) or not re.search(r"HTTP (400|422)", str(e)):
+                    raise
         try:
             return lire_json(r["choices"][0]["message"]["content"])
         except (KeyError, IndexError, TypeError) as e:

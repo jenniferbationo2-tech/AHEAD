@@ -33,5 +33,5 @@
     "llm": null,
     "embedding": "intfloat/multilingual-e5-small"
   },
-  "latency_ms": 6
+  "latency_ms": 11
 }

@@ -1,0 +1,293 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "179450c0-b9df-5da5-936f-145e81a9acba",
+  "raw_ids": [
+    "8a21aef9-738b-5476-a842-e4bf2eb2aa15"
+  ],
+  "pipeline_version": "ai-pipeline@1.0.0",
+  "processed_at": "2026-12-29T00:10:46Z",
+  "triage": {
+    "is_event": "yes",
+    "in_scope": true,
+    "reason": "Données structurées d'événement : nom et date de début présents."
+  },
+  "fields": {
+    "title": {
+      "value": "AI Conf Asia",
+      "evidence": "\"name\": \"AI Conf Asia\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "title_original": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "acronym": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "edition_year": {
+      "value": 2027,
+      "evidence": "\"startDate\": \"2027-01-09\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "edition_number": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "event_format": {
+      "value": "in_person",
+      "evidence": "\"city\": \"Kathmandu\"",
+      "confidence": 0.9,
+      "method": "structured_data"
+    },
+    "event_status": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "official_url": {
+      "value": "https://aiconf.asia",
+      "evidence": "\"url\": \"https://aiconf.asia\"",
+      "confidence": 0.95,
+      "method": "structured_data"
+    },
+    "languages": {
+      "value": [
+        "en",
+        "ne"
+      ],
+      "evidence": "\"locales\": \"EN,NE\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "start_date": {
+      "value": "2027-01-09",
+      "evidence": "\"startDate\": \"2027-01-09\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "end_date": {
+      "value": "2027-01-10",
+      "evidence": "\"endDate\": \"2027-01-10\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "date_precision": {
+      "value": "day",
+      "evidence": "\"startDate\": \"2027-01-09\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "date_text_raw": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "start_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "end_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "timezone": {
+      "value": "Asia/Kathmandu",
+      "evidence": "\"city\": \"Kathmandu\"",
+      "confidence": 0.9,
+      "method": "rule"
+    },
+    "registration_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "early_bird_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "cfp_deadline": {
+      "value": "2026-11-01",
+      "evidence": "\"cfpEndDate\": \"2026-11-01\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "venue_name": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "address": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "city": {
+      "value": "Kathmandu",
+      "evidence": "\"city\": \"Kathmandu\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "region": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "country_code": {
+      "value": "NP",
+      "evidence": "\"country\": \"Nepal\"",
+      "confidence": 0.98,
+      "method": "structured_data"
+    },
+    "online_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "organizers": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "keywords": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "audience": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "speakers": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "expected_attendance": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "access_type": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "is_free": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "price_min": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "price_max": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "currency": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "registration_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    }
+  },
+  "checks": [
+    {
+      "rule": "evidence_in_source",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "required_fields",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "end_after_start",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "start_in_future",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "country_iso_valid",
+      "status": "pass",
+      "detail": null
+    },
+    {
+      "rule": "official_url_reachable",
+      "status": "warn",
+      "detail": "non testé"
+    }
+  ],
+  "classification": {
+    "event_type": {
+      "value": "conference",
+      "confidence": 0.92
+    },
+    "themes": [
+      {
+        "code": "ai_ml",
+        "confidence": 0.92
+      }
+    ]
+  },
+  "dedup": {
+    "status": "new",
+    "matches": [],
+    "series_id": null
+  },
+  "flags": [],
+  "generated": {
+    "short_description": "Conférence à Kathmandu, du 9 janvier 2027 au 10 janvier 2027.",
+    "why_important": null,
+    "evidence_raw_ids": [
+      "8a21aef9-738b-5476-a842-e4bf2eb2aa15"
+    ]
+  },
+  "routing": "needs_review"
+}

@@ -91,3 +91,16 @@ def test_routes_modeles_et_reload(monkeypatch):
         assert r["indexed"] == 1 and len(r["rejected"]) == 1
         m = c.get("/v1/models").json()
         assert m["embeddings"]["model"] == "faux-embedder" and set(m["llm"]) == {"tri", "extraction", "resume", "redaction"}
+
+
+def test_fichiers_locaux_relus_sans_effet(tmp_path):
+    """Deux sources avec le même identifiant : relire les fichiers ne change plus rien."""
+    from ahead.rag.synchro import indexer
+    from ahead.service import evenements_locaux
+    from conftest import evenement
+    (tmp_path / "a.jsonl").write_text(evenement().model_dump_json() + "\n{cassé\n", encoding="utf-8")
+    (tmp_path / "b.jsonl").write_text(evenement(city="Lyon").model_dump_json() + "\n", encoding="utf-8")
+    index = IndexSQLite(modele="faux")
+    premier = indexer(evenements_locaux(tmp_path), index, FauxEmbedder())
+    assert (premier.indexed, len(premier.rejected)) == (1, 1)
+    assert indexer(evenements_locaux(tmp_path), index, FauxEmbedder()).unchanged == 1

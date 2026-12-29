@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "b3bed9ca-b54f-58de-84a2-62be7d7bc096",
+  "raw_ids": [
+    "7b0c9a11-2d3e-4f50-8a61-9b7c5d4e3f21"
+  ],
+  "pipeline_version": "ai-pipeline@1.0.0",
+  "processed_at": "2026-12-29T00:10:46Z",
+  "triage": {
+    "is_event": "no",
+    "in_scope": false,
+    "reason": "Autre type de page : « Promo de la semaine »."
+  },
+  "fields": {
+    "title": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "title_original": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "acronym": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "edition_year": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "edition_number": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "event_format": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "event_status": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "official_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "languages": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "start_date": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "end_date": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "date_precision": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "date_text_raw": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "start_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "end_time": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "timezone": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "registration_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "early_bird_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "cfp_deadline": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "venue_name": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "address": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "city": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "region": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "country_code": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "online_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "organizers": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "keywords": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "audience": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "speakers": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "expected_attendance": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "access_type": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "is_free": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "price_min": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "price_max": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "currency": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    },
+    "registration_url": {
+      "value": null,
+      "evidence": null,
+      "confidence": 0.0,
+      "method": null
+    }
+  },
+  "checks": [],
+  "classification": null,
+  "dedup": {
+    "status": "new",
+    "matches": [],
+    "series_id": null
+  },
+  "flags": [],
+  "generated": {
+    "short_description": null,
+    "why_important": null,
+    "evidence_raw_ids": []
+  },
+  "routing": "rejected"
+}

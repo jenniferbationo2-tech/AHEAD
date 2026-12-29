@@ -9,5 +9,5 @@
     "llm": null,
     "embedding": "intfloat/multilingual-e5-small"
   },
-  "latency_ms": 2
+  "latency_ms": 3
 }

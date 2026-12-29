@@ -1,0 +1,25 @@
+# Lance les tests du pôle IA à chaque envoi. Aucune clé, aucun modèle téléchargé, aucun appel à un LLM.
+name: Tests IA
+on:
+  push:
+    paths: ["ahead-ia/**", ".github/workflows/tests.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ahead-ia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ahead-ia/requirements.txt
+      - run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: python -m outils.verifier_tout --rapide

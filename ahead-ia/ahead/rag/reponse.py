@@ -131,7 +131,8 @@ _SCHEMA = {"type": "object", "required": ["found", "sentences"], "properties": {
         "type": "object", "required": ["text", "card"],
         "properties": {"text": {"type": "string"}, "card": {"type": "integer"}}}}}}
 _CONSIGNES = """Tu es l'assistant d'AHEAD. Réponds en français à la question, UNIQUEMENT avec les fiches numérotées fournies.
-Chaque phrase parle d'une seule fiche : text = la phrase, card = le numéro de la fiche.
+Pour CHAQUE fiche qui répond, écris une phrase complète avec le nom, les dates et le lieu, plus l'information demandée.
+text = la phrase, card = le numéro de la fiche. Modèle de phrase : « Le [titre] a lieu [dates] à [lieu]. »
 N'ajoute aucune date, aucun nom, aucun chiffre absent de la fiche. Si les fiches ne répondent pas : found = false."""
 
 
@@ -200,8 +201,15 @@ class Assistant:
         if self.llm:
             try:
                 redige = self._rediger(question, docs, alertes)
+                if redige is not None and redige[1]:
+                    return finir(*redige, mode="llm")
+                # Le LLM dit « rien trouvé ». On le croit s'il reste dans la question un mot que ni les filtres ni le titre
+                # n'expliquent ; sinon les filtres exacts ont raison contre lui.
+                inexpliques = set(compris.reste) - {m for _, e in docs for m in mots(e.title)}
+                if redige is not None and inexpliques and not faits:
+                    return finir(REFUS)
                 if redige is not None:
-                    return finir(*redige, mode="llm") if redige[1] else finir(REFUS)
+                    alertes.append("llm_refusal_ignored")
             except LLMIndisponible:
                 alertes.append("llm_unavailable")
         return finir(*self._assembler(docs, faits, alertes), mode="extractive")
@@ -261,6 +269,8 @@ class Assistant:
         if ecartees:
             alertes.append(f"llm_sentences_removed: {ecartees}")
         if not phrases:
+            if not ecartees:
+                alertes.append("llm_answer_empty")
             return None
         par_id = {d.event_id: e for d, e in docs}
         champs = [[f for fait in FAITS if fait.lire(par_id[d.event_id]) for f in fait.champs] + ["title"] for d in utilisees]

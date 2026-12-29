@@ -1,0 +1,348 @@
+{
+  "pipeline_version": "ai-pipeline@1.0.0",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "llm": "aucun",
+  "date": "2026-12-29",
+  "golden_set": {
+    "total": 183,
+    "validated": 0,
+    "to_review": 183,
+    "tags": {
+      "date_missing": 7,
+      "date_approximate": 0,
+      "ambiguous": 2,
+      "duplicate": 56,
+      "bad_format": 0,
+      "contradiction": 0,
+      "out_of_scope": 16,
+      "cancelled_or_postponed": 0
+    },
+    "tags_manquants": [
+      "date_approximate",
+      "bad_format",
+      "contradiction",
+      "cancelled_or_postponed"
+    ]
+  },
+  "metrics": {
+    "profiles": 5,
+    "reco_constraint_violations": 0,
+    "reco_without_reason": 0,
+    "reco_seconds_max": 0.07656240000505932,
+    "reco_precision_at_5": null,
+    "reco_precision_by_profile": {
+      "investisseuse_ia_europe": null,
+      "ingenieur_securite_afrique": null,
+      "etudiante_chercheuse_donnees": null,
+      "chercheur_cybersecurite_asie": null,
+      "fondateur_fintech_mondial": 1.0
+    },
+    "reco_judged": "16/25"
+  },
+  "indicative_metrics": {
+    "lines": 89,
+    "triage_precision": 0.9861111111111112,
+    "triage_recall": 0.9102564102564102,
+    "fields_required_accuracy": 0.8981481481481481,
+    "fields_by_name": {
+      "city": {
+        "accuracy": 0.875,
+        "n": 64
+      },
+      "country_code": {
+        "accuracy": 0.90625,
+        "n": 64
+      },
+      "event_format": {
+        "accuracy": 0.8636363636363636,
+        "n": 66
+      },
+      "official_url": {
+        "accuracy": 0.9848484848484849,
+        "n": 66
+      },
+      "title": {
+        "accuracy": 0.8620689655172413,
+        "n": 58
+      },
+      "start_date": {
+        "accuracy": 0.8771929824561403,
+        "n": 57
+      },
+      "date_precision": {
+        "accuracy": 0.9122807017543859,
+        "n": 57
+      }
+    },
+    "fields_without_evidence": 0,
+    "event_type_accuracy": 0.922077922077922,
+    "classification_themes_f1_macro": 0.4693274205469327,
+    "themes_f1_by_code": {
+      "ai_ml": 0.8292682926829268,
+      "cloud_infra": 0.5,
+      "cybersecurity": 0.6666666666666666,
+      "data": 1.0,
+      "defense_geopolitics": 0.6666666666666666,
+      "digital_policy": 0.0,
+      "fintech_blockchain": 0.0,
+      "industry_40": 0.0,
+      "startups": 0.5,
+      "telecom": 0.0,
+      "venture_capital": 1.0
+    },
+    "classification_themes_f1_micro": 0.7384615384615385,
+    "dedup_pair_f1": 0.8333333333333334,
+    "dedup_wrong_automatic_merges": 0,
+    "routing": {
+      "needs_review": 84,
+      "rejected": 5
+    },
+    "seconds_per_announcement_mean": 0.2468096842694036,
+    "seconds_per_announcement_max": 0.9571882000018377,
+    "queries": 20,
+    "search_recall_at_10": 0.975,
+    "search_mrr": 0.90625,
+    "search_seconds_max": 0.06842470000265166,
+    "questions": 45,
+    "rag_faithfulness": null,
+    "rag_citation_accuracy": 0.9523809523809523,
+    "rag_correct_refusals": 1.0,
+    "rag_expected_content": 1.0,
+    "rag_unverified_flagged": 1.0,
+    "rag_latency_ms_max": 78,
+    "profiles": 5,
+    "reco_constraint_violations": 0,
+    "reco_without_reason": 0,
+    "reco_seconds_max": 0.07656240000505932,
+    "reco_precision_at_5": null,
+    "reco_precision_by_profile": {
+      "investisseuse_ia_europe": null,
+      "ingenieur_securite_afrique": null,
+      "etudiante_chercheuse_donnees": null,
+      "chercheur_cybersecurite_asie": null,
+      "fondateur_fintech_mondial": 1.0
+    },
+    "reco_judged": "16/25"
+  },
+  "thresholds": [
+    {
+      "metric": "triage_precision",
+      "label": "Tri : précision",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.9861111111111112,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "triage_recall",
+      "label": "Tri : rappel",
+      "threshold": 0.85,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.9102564102564102,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "fields_required_accuracy",
+      "label": "Champs obligatoires corrects",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.8981481481481481,
+      "indicative_verdict": "non atteint"
+    },
+    {
+      "metric": "fields_without_evidence",
+      "label": "Champs sans preuve",
+      "threshold": 0,
+      "exact": true,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "event_type_accuracy",
+      "label": "Type d'événement correct",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.922077922077922,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "classification_themes_f1_macro",
+      "label": "Thèmes : F1 macro",
+      "threshold": 0.8,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.4693274205469327,
+      "indicative_verdict": "non atteint"
+    },
+    {
+      "metric": "dedup_pair_f1",
+      "label": "Doublons : F1 sur les paires",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.8333333333333334,
+      "indicative_verdict": "non atteint"
+    },
+    {
+      "metric": "reco_precision_at_5",
+      "label": "Recommandation : précision@5",
+      "threshold": 0.6,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "reco_constraint_violations",
+      "label": "Recommandation : contraintes violées",
+      "threshold": 0,
+      "exact": true,
+      "official": 0,
+      "official_verdict": "atteint",
+      "indicative": 0,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "search_recall_at_10",
+      "label": "Recherche : Recall@10",
+      "threshold": 0.8,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.975,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "rag_faithfulness",
+      "label": "RAG : fidélité",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "rag_citation_accuracy",
+      "label": "RAG : citations exactes",
+      "threshold": 1.0,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.9523809523809523,
+      "indicative_verdict": "non atteint"
+    },
+    {
+      "metric": "rag_correct_refusals",
+      "label": "RAG : refus corrects",
+      "threshold": 1.0,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 1.0,
+      "indicative_verdict": "atteint"
+    }
+  ],
+  "vs_previous": {
+    "indicative.triage_precision": 0.0,
+    "indicative.triage_recall": 0.0,
+    "indicative.fields_required_accuracy": 0.0,
+    "indicative.fields_without_evidence": 0,
+    "indicative.event_type_accuracy": 0.0,
+    "indicative.classification_themes_f1_macro": 0.0,
+    "indicative.dedup_pair_f1": 0.0,
+    "official.reco_constraint_violations": 0,
+    "indicative.reco_constraint_violations": 0,
+    "indicative.search_recall_at_10": 0.0,
+    "indicative.rag_citation_accuracy": 0.0,
+    "indicative.rag_correct_refusals": 0.0
+  },
+  "top_errors": [
+    {
+      "type": "theme",
+      "count": 11,
+      "owner": "jennifer",
+      "example": "877ee23c-f179-53e9-b4f9-c0ec732309da : attendu ['ai_ml', 'cybersecurity', 'industry_40'], obtenu ['cloud_infra', 'startups']"
+    },
+    {
+      "type": "recommandation_non_jugee",
+      "count": 9,
+      "owner": "équipe",
+      "example": "- : investisseuse_ia_europe : Global Power Platform & Agent Bootcamp Polish Edition Online 2027"
+    },
+    {
+      "type": "triage_manque",
+      "count": 7,
+      "owner": "jennifer",
+      "example": "877ee23c-f179-53e9-b4f9-c0ec732309da : Indices incomplets : manque date."
+    },
+    {
+      "type": "champ_faux:title",
+      "count": 7,
+      "owner": "jennifer",
+      "example": "877ee23c-f179-53e9-b4f9-c0ec732309da : attendu TechEx Global, obtenu Enterprise Technology Event & Conference"
+    },
+    {
+      "type": "champ_manquant:event_format",
+      "count": 6,
+      "owner": "jennifer",
+      "example": "ffca13bd-3525-58d1-8a6c-2dcb0b56f8b0 : attendu in_person, obtenu None"
+    },
+    {
+      "type": "type",
+      "count": 6,
+      "owner": "jennifer",
+      "example": "877ee23c-f179-53e9-b4f9-c0ec732309da : attendu trade_show, obtenu conference"
+    },
+    {
+      "type": "champ_faux:city",
+      "count": 4,
+      "owner": "jennifer",
+      "example": "4e28c1c3-b871-5282-af5a-a428e5c88472 : attendu Dubai, obtenu Singapore"
+    },
+    {
+      "type": "champ_manquant:city",
+      "count": 4,
+      "owner": "jennifer",
+      "example": "ffca13bd-3525-58d1-8a6c-2dcb0b56f8b0 : attendu Oulu, obtenu None"
+    },
+    {
+      "type": "champ_manquant:country_code",
+      "count": 3,
+      "owner": "jennifer",
+      "example": "ffca13bd-3525-58d1-8a6c-2dcb0b56f8b0 : attendu FI, obtenu None"
+    },
+    {
+      "type": "champ_faux:start_date",
+      "count": 3,
+      "owner": "jennifer",
+      "example": "38d0fa44-a57e-535c-af85-ee439df7dc10 : attendu 2027-03-03, obtenu 2027-03-04"
+    },
+    {
+      "type": "champ_faux:event_format",
+      "count": 3,
+      "owner": "jennifer",
+      "example": "e6a81304-cff6-50b9-a310-4fb0f18cd066 : attendu hybrid, obtenu in_person"
+    },
+    {
+      "type": "doublon_manque",
+      "count": 3,
+      "owner": "jennifer",
+      "example": "f96dc702-aecc-5235-8feb-5515f84fb836 : f96dc702-aecc-5235-8feb-5515f84fb836 / ffca13bd-3525-58d1-8a6c-2dcb0b56f8b0"
+    }
+  ],
+  "go_no_go": "no_go: non mesurés (triage_precision, triage_recall, fields_required_accuracy, fields_without_evidence, event_type_accuracy, classification_themes_f1_macro, dedup_pair_f1, reco_precision_at_5, search_recall_at_10, rag_faithfulness, rag_citation_accuracy, rag_correct_refusals)"
+}

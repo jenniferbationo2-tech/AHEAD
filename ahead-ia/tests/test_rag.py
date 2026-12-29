@@ -205,8 +205,13 @@ def test_llm_en_panne(index, panne):
 
 
 def test_llm_dit_ne_pas_savoir(index):
-    r = demander(index, "Quels sommets IA à Paris en mars 2027 ?", FauxLLM({"found": False, "sentences": []}))
+    refus = FauxLLM({"found": False, "sentences": []})
+    # « fauteuil » n'est vérifiable ni par les filtres ni par la fiche : le refus du LLM est suivi.
+    r = demander(index, "Le Cyber Africa Forum est-il accessible en fauteuil roulant ?", refus)
     assert not r.found and r.answer == REFUS
+    # Ici thème, ville et mois correspondent exactement : un LLM faible ne peut pas cacher la fiche.
+    r = demander(index, "Quels sommets IA à Paris en mars 2027 ?", refus)
+    assert r.found and r.mode == "extractive" and "llm_refusal_ignored" in r.warnings
 
 
 def test_synchro_par_le_backend_de_luc():

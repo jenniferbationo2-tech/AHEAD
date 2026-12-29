@@ -30,6 +30,8 @@ modele = "local:intfloat/multilingual-e5-small"
 [embeddings.seuils_doublons]
 defaut = 0.95
 "intfloat/multilingual-e5-small" = 0.95
+"sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2" = 0.62
+"ollama:all-minilm" = 0.52
 
 # Ce qu'on donne au LLM, et combien de temps on l'attend.
 [contexte]
