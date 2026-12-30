@@ -247,8 +247,9 @@ demande invalide, dépublication, panne du service. Une fois le vrai backend pr�
 - Une liste fermée (thèmes, types) se change avec l'accord du fondateur.
 - Lancer `python -m outils.verifier_tout --rapide` avant chaque envoi sur Git.
 
-**À décider avec Luc :** `ahead-ia/service.py` (Jennifer, 23 décembre) et `ahead/service.py` proposent tous deux `/v1/recommend`, avec deux formats
-d'appel différents. Le premier est plus simple ; le second suit le contrat C6 de l'Annexe B et contient aussi le RAG. Il ne faut en garder qu'un.
+**Service unique :** `ahead-ia/ahead/service.py` (`python -m uvicorn ahead.service:app --port 8001`) est le seul service HTTP du pôle IA ;
+il suit le contrat C6 de l'Annexe B et contient aussi le RAG. **À fixer avec Luc :** le format d'appel
+[`contracts/recommendation_request.schema.json`](ahead-ia/contracts/recommendation_request.schema.json) et la route `/internal/events`.
 
 ---
 
@@ -328,7 +329,6 @@ ahead-ia/
 │   ├── rag/                      document, index, synchronisation, recherche, assistant
 │   ├── evaluation/               jeu de référence, métriques, rapport
 │   └── service.py                routes HTTP /v1/...
-├── service.py              première version du service de recommandation (Jennifer)
 ├── contracts/  samples/    formats partagés (générés) et exemples conformes
 ├── donnees/evenements/     événements des importateurs
 ├── evaluation/             jeux de test, jugements, rapports (voir son README)
