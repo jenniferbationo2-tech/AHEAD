@@ -47,13 +47,15 @@ def _normer(matrice) -> np.ndarray:
 
 class LocalEmbedder:
     def __init__(self, nom: str = "intfloat/multilingual-e5-small"):
+        # Avant tout import de huggingface_hub : sous Avast, ses certificats ne sont
+        # reconnus que si le magasin Windows est injecté dès le départ (TLS reste vérifié).
+        utiliser_certificats_du_systeme()
         self.nom, self._prefixe = nom, "e5" in nom.lower()
         try:
             from sentence_transformers import SentenceTransformer
             try:  # déjà téléchargé : aucun accès réseau
                 self._modele = SentenceTransformer(nom, device="cpu", local_files_only=True)
             except Exception:
-                utiliser_certificats_du_systeme()
                 self._modele = SentenceTransformer(nom, device="cpu")
         except Exception as e:
             raise EmbedderIndisponible(f"{nom} : {type(e).__name__}") from e
