@@ -1,0 +1,228 @@
+{
+  "pipeline_version": "ai-pipeline@1.0.0",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "llm": "aucun",
+  "date": "2026-12-30",
+  "golden_set": {
+    "total": 183,
+    "validated": 0,
+    "to_review": 183,
+    "tags": {
+      "date_missing": 7,
+      "date_approximate": 0,
+      "ambiguous": 2,
+      "duplicate": 56,
+      "bad_format": 0,
+      "contradiction": 0,
+      "out_of_scope": 16,
+      "cancelled_or_postponed": 0
+    },
+    "tags_manquants": [
+      "date_approximate",
+      "bad_format",
+      "contradiction",
+      "cancelled_or_postponed"
+    ]
+  },
+  "metrics": {
+    "profiles": 5,
+    "reco_constraint_violations": 0,
+    "reco_without_reason": 0,
+    "reco_seconds_max": 0.047674500034190714,
+    "reco_precision_at_5": null,
+    "reco_precision_by_profile": {
+      "investisseuse_ia_europe": null,
+      "ingenieur_securite_afrique": null,
+      "etudiante_chercheuse_donnees": null,
+      "chercheur_cybersecurite_asie": null,
+      "fondateur_fintech_mondial": 1.0
+    },
+    "reco_judged": "16/25"
+  },
+  "indicative_metrics": {
+    "queries": 20,
+    "search_recall_at_10": 0.975,
+    "search_mrr": 0.90625,
+    "search_seconds_max": 0.08198130002710968,
+    "questions": 45,
+    "rag_faithfulness": null,
+    "rag_citation_accuracy": 0.9523809523809523,
+    "rag_correct_refusals": 1.0,
+    "rag_expected_content": 1.0,
+    "rag_unverified_flagged": 1.0,
+    "rag_latency_ms_max": 50,
+    "profiles": 5,
+    "reco_constraint_violations": 0,
+    "reco_without_reason": 0,
+    "reco_seconds_max": 0.047674500034190714,
+    "reco_precision_at_5": null,
+    "reco_precision_by_profile": {
+      "investisseuse_ia_europe": null,
+      "ingenieur_securite_afrique": null,
+      "etudiante_chercheuse_donnees": null,
+      "chercheur_cybersecurite_asie": null,
+      "fondateur_fintech_mondial": 1.0
+    },
+    "reco_judged": "16/25"
+  },
+  "thresholds": [
+    {
+      "metric": "triage_precision",
+      "label": "Tri : précision",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "triage_recall",
+      "label": "Tri : rappel",
+      "threshold": 0.85,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "fields_required_accuracy",
+      "label": "Champs obligatoires corrects",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "fields_without_evidence",
+      "label": "Champs sans preuve",
+      "threshold": 0,
+      "exact": true,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "event_type_accuracy",
+      "label": "Type d'événement correct",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "classification_themes_f1_macro",
+      "label": "Thèmes : F1 macro",
+      "threshold": 0.8,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "dedup_pair_f1",
+      "label": "Doublons : F1 sur les paires",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "reco_precision_at_5",
+      "label": "Recommandation : précision@5",
+      "threshold": 0.6,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "reco_constraint_violations",
+      "label": "Recommandation : contraintes violées",
+      "threshold": 0,
+      "exact": true,
+      "official": 0,
+      "official_verdict": "atteint",
+      "indicative": 0,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "search_recall_at_10",
+      "label": "Recherche : Recall@10",
+      "threshold": 0.8,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.975,
+      "indicative_verdict": "atteint"
+    },
+    {
+      "metric": "rag_faithfulness",
+      "label": "RAG : fidélité",
+      "threshold": 0.9,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": null,
+      "indicative_verdict": "non mesuré"
+    },
+    {
+      "metric": "rag_citation_accuracy",
+      "label": "RAG : citations exactes",
+      "threshold": 1.0,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 0.9523809523809523,
+      "indicative_verdict": "non atteint"
+    },
+    {
+      "metric": "rag_correct_refusals",
+      "label": "RAG : refus corrects",
+      "threshold": 1.0,
+      "exact": false,
+      "official": null,
+      "official_verdict": "non mesuré",
+      "indicative": 1.0,
+      "indicative_verdict": "atteint"
+    }
+  ],
+  "vs_previous": {
+    "official.reco_constraint_violations": 0,
+    "indicative.reco_constraint_violations": 0,
+    "indicative.search_recall_at_10": 0.0,
+    "indicative.rag_citation_accuracy": 0.0,
+    "indicative.rag_correct_refusals": 0.0
+  },
+  "top_errors": [
+    {
+      "type": "recommandation_non_jugee",
+      "count": 9,
+      "owner": "équipe",
+      "example": "- : investisseuse_ia_europe : Global Power Platform & Agent Bootcamp Polish Edition Online 2027"
+    },
+    {
+      "type": "recherche_incomplete",
+      "count": 1,
+      "owner": "jaures",
+      "example": "r017 : « programmer avec l'aide de l'IA » : 1 fiche(s) attendue(s) absente(s)"
+    },
+    {
+      "type": "rag_citation",
+      "count": 1,
+      "owner": "jaures",
+      "example": "q030 : « Quels événements sur les data centers en Amérique du Nord ? » : cité ['Data Centre North America', 'DevOpsDay LA', 'DevOpsCon San Diego']"
+    }
+  ],
+  "go_no_go": "no_go: non mesurés (triage_precision, triage_recall, fields_required_accuracy, fields_without_evidence, event_type_accuracy, classification_themes_f1_macro, dedup_pair_f1, reco_precision_at_5, search_recall_at_10, rag_faithfulness, rag_citation_accuracy, rag_correct_refusals)"
+}
