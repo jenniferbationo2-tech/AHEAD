@@ -1,8 +1,12 @@
 # Événements (format C3 simplifié)
 
-`confs_tech.jsonl` : conférences à venir importées de Confs.tech
-(dépôt https://github.com/tech-conferences/conference-data), converties par
-`outils/importer_confs_tech.py`. Données sous licence MIT : voir `LICENCE_confs_tech.md`.
+| Fichier | Origine | Licence | Importateur |
+|---|---|---|---|
+| `confs_tech.jsonl` | Confs.tech (`tech-conferences/conference-data`) | MIT — voir `LICENCE_confs_tech.md` | `outils/importer_confs_tech.py` |
+| `fru_dev.jsonl` | [events.fru.dev](https://events.fru.dev) | CC BY 4.0 — voir `LICENCE_fru_dev.md` | `outils/importer_fru_dev.py` |
+| `elie.jsonl` | collecte d'Élie | à compléter | — |
 
-Source provisoire en attendant les collectes d'Élie. Un annuaire n'est pas la source
-officielle : tous les événements sont `unverified`.
+Sources provisoires en attendant les collectes d'Élie. Un annuaire n'est pas la source
+officielle : tous les événements importés sont `unverified` (Annexe A §1).
+
+Après un import : `python -m outils.synchroniser` met à jour le service.

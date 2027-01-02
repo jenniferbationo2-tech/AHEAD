@@ -36,6 +36,16 @@ THEME_PAR_SUJET = {
     "sre": "cloud_infra",
     "networking": "telecom",
     "iot": "industry_40",
+    "javascript": "dev_software",
+    "java": "dev_software",
+    "python": "dev_software",
+    "frontend": "dev_software",
+    "backend": "dev_software",
+    "php": "dev_software",
+    "ruby": "dev_software",
+    "golang": "dev_software",
+    "rust": "dev_software",
+    "ux": "dev_software",
 }
 
 # Pays (tels qu'écrits par Confs.tech) -> code ISO + continent.

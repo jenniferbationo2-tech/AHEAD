@@ -265,4 +265,5 @@ def test_titre_de_page_generique_refuse(chaine, titre):
 def test_mentions_de_l_ia_ne_font_pas_un_evenement_ia(chaine):
     texte = "React Summit, 16-17 March 2027, Paris. Tickets on sale. " + "Workshops about hooks and rendering for frontend engineers. " * 12 + "AI tools too."
     themes = chaine.qualifier(annonce(texte, titre="React Summit 2027")).classification.themes
-    assert all(t.confidence < 0.6 for t in themes)
+    # C'est un événement de développement logiciel, pas un événement IA malgré les mentions « AI tools ».
+    assert [t.code for t in themes] == ["dev_software"]

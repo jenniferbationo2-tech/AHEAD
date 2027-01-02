@@ -45,6 +45,7 @@ THEMES = {
     "venture_capital": "Investissement & capital-risque",
     "startups": "Startups & entrepreneuriat",
     "agritech": "Agritech",
+    "dev_software": "Développement logiciel",
 }
 
 EVENT_STATUS = ["scheduled", "confirmed", "postponed", "cancelled", "completed"]
@@ -103,4 +104,4 @@ def en_json() -> dict:
     }
 
 
-assert len(get_args(Theme)) == 20
+assert len(get_args(Theme)) == 21

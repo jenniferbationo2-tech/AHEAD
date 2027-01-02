@@ -33,7 +33,8 @@
     "digital_policy": "Régulation & gouvernance numérique",
     "venture_capital": "Investissement & capital-risque",
     "startups": "Startups & entrepreneuriat",
-    "agritech": "Agritech"
+    "agritech": "Agritech",
+    "dev_software": "Développement logiciel"
   },
   "event_status": [
     "scheduled",

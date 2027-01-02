@@ -285,7 +285,7 @@ il suit le contrat C6 de l'Annexe B et contient aussi le RAG. **À fixer avec Lu
 | Script | Source | Remarque |
 |---|---|---|
 | `outils/importer_confs_tech.py` | Confs.tech | licence MIT |
-| `outils/importer_dev_events.py` | developers.events | 305 événements ; contenu sous licence CC BY-NC : **usage commercial à clarifier** |
+| `outils/importer_fru_dev.py` | [events.fru.dev](https://events.fru.dev) | 299 événements ; données sous licence **CC BY 4.0** (attribution par lien retour, voir `ahead-ia/donnees/evenements/LICENCE_fru_dev.md`) |
 | `outils/importer_meetup.py` | Meetup | fichier vide pour l'instant ; conditions d'utilisation à vérifier |
 | `outils/importer_wikicfp.py` | WikiCFP | abandonné pour les dates, utile pour les appels à communications |
 
@@ -306,7 +306,7 @@ Après un import : `python -m outils.synchroniser` met à jour le service.
 **Ce qui attend une décision**
 
 1. Relire le jeu de référence, les recommandations et les réponses de l'assistant : toute l'équipe.
-2. Ajouter ou non un thème « Développement logiciel » : 66 des 99 conférences à venir de Confs.tech n'entrent dans aucun thème. Fondateur.
+2. Valider formellement l'ajout du 21e thème « Développement logiciel » (Annexe B §12) : il est préparé dans le code et récupère ~66 conférences Confs.tech jusque-là écartées. Fondateur.
 3. Le format de `/v1/recommend` et de `/internal/events` : Luc et Jennifer.
 4. Le dépôt est **public**. Le passer en privé est prévu au cahier des charges (décision D9). Fondateur et Jennifer.
 

@@ -21,7 +21,7 @@ Sortie : donnees/evenements/meetup.jsonl (un événement par ligne)
 
 Règles :
 - Polies : pause de 1 s entre chaque requête, User-Agent déclaré.
-- On ne garde que les événements à venir alignés sur nos 20 thèmes.
+- On ne garde que les événements à venir alignés sur nos 21 thèmes.
 - Doublon = même event_id Meetup → une seule fiche gardée.
 """
 

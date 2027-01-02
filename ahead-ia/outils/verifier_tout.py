@@ -35,6 +35,16 @@ def contrats_a_jour() -> tuple[bool, str]:
     return not ecarts, "à régénérer : " + ", ".join(ecarts) if ecarts else f"{len(contenu_attendu())} fichiers identiques au code"
 
 
+def secret_dans(texte: str) -> bool:
+    """Détecte une clé, sans confondre un slug d'URL (« Cyber-Risk-and-Insurance... ») avec `sk-...`."""
+    for m in SECRETS.finditer(texte):
+        debut = max(texte.rfind(c, 0, m.start()) for c in (' ', '"', "'", "\n")) + 1
+        if texte[debut:m.start()].startswith(("http://", "https://")):
+            continue
+        return True
+    return False
+
+
 def aucun_secret() -> tuple[bool, str]:
     """Cherche des clés dans les fichiers suivis par Git (ou qui le seraient au prochain ajout)."""
     r = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=RACINE, capture_output=True, text=True, encoding="utf-8")
@@ -42,7 +52,7 @@ def aucun_secret() -> tuple[bool, str]:
         return False, "git indisponible : contrôle impossible"
     fichiers = [RACINE / f for f in r.stdout.splitlines()]
     coupables = [f.name for f in fichiers if f.name == ".env" or
-                 (f.is_file() and f.stat().st_size < 5_000_000 and SECRETS.search(f.read_text(encoding="utf-8", errors="ignore")))]
+                 (f.is_file() and f.stat().st_size < 5_000_000 and secret_dans(f.read_text(encoding="utf-8", errors="ignore")))]
     return not coupables, "SECRET dans : " + ", ".join(coupables) if coupables else f"{len(fichiers)} fichiers, aucune clé"
 
 

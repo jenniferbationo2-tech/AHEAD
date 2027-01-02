@@ -231,7 +231,8 @@
               "digital_policy",
               "venture_capital",
               "startups",
-              "agritech"
+              "agritech",
+              "dev_software"
             ],
             "type": "string"
           },

@@ -132,6 +132,11 @@ VOCABULAIRE_THEMES = {
     "venture_capital": r"venture capital|capital-risque|investisseurs?|investors?|VCs?|private equity",
     "startups": r"start-?ups?|founders?|entrepreneur\w*|scale-?ups?",
     "agritech": r"agri-?tech|agtech|agriculture|smart farming|agricole",
+    "dev_software": r"développement logiciel|développeurs?|developer?s?|software engineering|génie logiciel|"
+                    r"javascript|typescript|node\.?js|jsconf|react|angular|vue\.?js|frontend|front[- ]end|"
+                    r"backend|back[- ]end|full[- ]stack|java(?!script)|python|pycon|rust|golang|c\+\+|c#|\.net|"
+                    r"php|ruby|kotlin|swift|scala|programming|programmation|clean code|architecture logicielle|"
+                    r"ux|ui/?ux|devoxx|dev(?:con|days?|fest|camp)|open[- ]?source",
 }
 MOTIFS_THEMES = {t: re.compile(rf"(?<!\w)(?:{m})(?!\w)", re.I) for t, m in VOCABULAIRE_THEMES.items()}
 assert set(MOTIFS_THEMES) == set(THEMES), "le vocabulaire doit couvrir exactement la liste fermée"
@@ -158,6 +163,7 @@ DESCRIPTION_THEMES = {
     "venture_capital": "investissement, capital-risque, investisseurs, levées de fonds",
     "startups": "startups, entrepreneuriat, fondateurs, innovation",
     "agritech": "agriculture numérique, agritech",
+    "dev_software": "développement logiciel, langages de programmation, frontend, backend, architecture logicielle, développeurs",
 }
 
 
